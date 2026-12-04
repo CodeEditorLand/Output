@@ -1,6 +1,5 @@
 // Mountain diagnostic bridge - used instead of console.* in browser context.
 const _CELLog = (Message: string): void => {
-
 	try {
 		const Invoke =
 			(window as any).__TAURI__?.core?.invoke ??
@@ -30,22 +29,18 @@ const _CELLog = (Message: string): void => {
  */
 
 interface ServicesAccessor {
-
 	get<T = unknown>(Identifier: unknown): T;
 }
 
 interface LifecycleService {
-
 	phase: number;
 }
 
 interface CelServices {
-
 	invokeFunction: (Callback: (Accessor: ServicesAccessor) => void) => void;
 }
 
 export default function EagerLifecyclePhase(): void {
-
 	if (typeof window === "undefined") return;
 
 	const Marker = "__LAND_EAGER_LIFECYCLE_PHASE__";
@@ -59,8 +54,7 @@ export default function EagerLifecyclePhase(): void {
 	function AdvancePhase(): boolean {
 		try {
 			const Services = Land["__CEL_SERVICES__"] as
-				| CelServices
-				| undefined;
+				CelServices | undefined;
 
 			if (!Services || typeof Services.invokeFunction !== "function") {
 				return false;
@@ -71,8 +65,7 @@ export default function EagerLifecyclePhase(): void {
 			Services.invokeFunction((Accessor: ServicesAccessor) => {
 				try {
 					const Brands = Land["__CEL_BRANDS__"] as
-						| Record<string, unknown>
-						| undefined;
+						Record<string, unknown> | undefined;
 
 					if (Brands && Brands["ILifecycleService"]) {
 						Lifecycle = Accessor.get<LifecycleService>(

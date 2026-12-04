@@ -3,13 +3,17 @@
 		<td colspan="1">
 			<h3 align="center">
 				<picture>
-					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg">
-					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg">
-					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg">
+					<source media="(prefers-color-scheme: dark)" srcset="https://editor.land/Dark/Image/GitHub/Land.svg" />
+					<source media="(prefers-color-scheme: light)" srcset="https://editor.land/Image/GitHub/Land.svg" />
+					<img width="28" alt="Land Logo" src="https://editor.land/Image/GitHub/Land.svg" />
 				</picture>
 			</h3>
 		</td>
-		<td colspan="3" valign="top"><h3 align="center">Output</h3></td>
+		<td colspan="3" valign="top">
+			<h3 align="center">
+				Output
+			</h3>
+		</td>
 	</tr>
 </table>
 
@@ -17,10 +21,12 @@
 
 # Output Architecture
 
-`Output` is the build artifact management package for `Land`. It handles compilation of `VS Code` platform source code through:
+`Output` is the build artifact management package for `Land`. It handles
+compilation of `VS Code` platform source code through:
 
 - Dual-compiler support (`ESBuild` primary, `Rest` OXC optional)
-- Produces the `@codeeditorland/output` npm package consumed by `Cocoon`, `Sky`, and `Wind`
+- Produces the `@codeeditorland/output` npm package consumed by `Cocoon`, `Sky`,
+  and `Wind`
 
 ---
 
@@ -64,16 +70,18 @@ graph TB
 
 `Output` is the build orchestration layer for `Land`'s `TypeScript` assets:
 
-- Wraps `ESBuild` with `Land`-specific transforms, plugin hooks, and polyfill injection
-- Supports an optional `Rest` (OXC-based) compiler pipeline for faster `TypeScript` compilation
+- Wraps `ESBuild` with `Land`-specific transforms, plugin hooks, and polyfill
+  injection
+- Supports an optional `Rest` (OXC-based) compiler pipeline for faster
+  `TypeScript` compilation
 
-| Attribute | Value |
-| -------- | -------- |
-| Language | `TypeScript` + `JavaScript` |
-| Compiler | `ESBuild` (default), `Rest` OXC (optional) |
-| Output | `@codeeditorland/output` npm package |
+| Attribute    | Value                                                           |
+| ------------ | --------------------------------------------------------------- |
+| Language     | `TypeScript` + `JavaScript`                                     |
+| Compiler     | `ESBuild` (default), `Rest` OXC (optional)                      |
+| Output       | `@codeeditorland/output` npm package                            |
 | Dependencies | `@codeeditorland/rest` (optional), `@playform/build`, `esbuild` |
-| Consumers | `Cocoon`, `Sky`, `Wind` |
+| Consumers    | `Cocoon`, `Sky`, `Wind`                                         |
 
 ---
 
@@ -110,29 +118,29 @@ graph TB
 
 ### Module Map 🗺️
 
-| Path | Purpose |
-| -------- | -------- |
-| `Source/ESBuild/Output.ts` | Primary ESBuild compilation pipeline |
-| `Source/ESBuild/Rest/` | Rest OXC compiler plugin integration |
-| `Source/ESBuild/Microsoft/` | VS Code source-specific compilation config |
-| `Source/ESBuild/CodeEditorLand/` | Land-specific compilation config |
-| `Source/ESBuild/Exclude/` | Exclude patterns for compilation |
-| `Source/Plugin/Apply.ts` | ESBuild plugin for applying transforms |
-| `Source/Plugin/Copy/` | Asset copying plugin |
-| `Source/Plugin/Transform/` | Code transform plugins |
-| `Source/Plugin/Polyfill/` | Polyfill injection plugins |
-| `Source/Plugin/Index.ts` | Plugin registry |
-| `Source/Polyfill/Child/` | Child process polyfills |
-| `Source/Polyfill/File/` | File system polyfills |
-| `Source/Polyfill/IPC/` | IPC polyfills |
-| `Source/Polyfill/Native/` | Native module polyfills |
-| `Source/Polyfill/Process/` | Process polyfills |
-| `Source/Polyfill/Shared/` | Shared polyfill utilities |
-| `Source/Service/CEL/` | Code Editor Land specific services |
-| `Source/Service/Dev/` | Development-time services |
-| `Source/Service/Tauri/` | Tauri-specific services |
-| `Source/Asset/Style/` | CSS asset management |
-| `Source/Apply/Pipeline.ts` | Apply pipeline orchestration |
+| Path                             | Purpose                                    |
+| -------------------------------- | ------------------------------------------ |
+| `Source/ESBuild/Output.ts`       | Primary ESBuild compilation pipeline       |
+| `Source/ESBuild/Rest/`           | Rest OXC compiler plugin integration       |
+| `Source/ESBuild/Microsoft/`      | VS Code source-specific compilation config |
+| `Source/ESBuild/CodeEditorLand/` | Land-specific compilation config           |
+| `Source/ESBuild/Exclude/`        | Exclude patterns for compilation           |
+| `Source/Plugin/Apply.ts`         | ESBuild plugin for applying transforms     |
+| `Source/Plugin/Copy/`            | Asset copying plugin                       |
+| `Source/Plugin/Transform/`       | Code transform plugins                     |
+| `Source/Plugin/Polyfill/`        | Polyfill injection plugins                 |
+| `Source/Plugin/Index.ts`         | Plugin registry                            |
+| `Source/Polyfill/Child/`         | Child process polyfills                    |
+| `Source/Polyfill/File/`          | File system polyfills                      |
+| `Source/Polyfill/IPC/`           | IPC polyfills                              |
+| `Source/Polyfill/Native/`        | Native module polyfills                    |
+| `Source/Polyfill/Process/`       | Process polyfills                          |
+| `Source/Polyfill/Shared/`        | Shared polyfill utilities                  |
+| `Source/Service/CEL/`            | Code Editor Land specific services         |
+| `Source/Service/Dev/`            | Development-time services                  |
+| `Source/Service/Tauri/`          | Tauri-specific services                    |
+| `Source/Asset/Style/`            | CSS asset management                       |
+| `Source/Apply/Pipeline.ts`       | Apply pipeline orchestration               |
 
 ---
 
@@ -275,13 +283,13 @@ export interface OutputPlugin {
 
 ### Built-in Plugins 🧩
 
-| Plugin | Purpose |
-| -------- | -------- |
-| `Apply.ts` | Applies Land-specific code transforms |
-| `Copy.ts` | Copies static assets to output directory |
-| `Transform.ts` | TypeScript-to-JavaScript transformation config |
-| `Polyfill/Index.ts` | Polyfill injection orchestration |
-| `RestPlugin.ts` | Rest OXC compiler integration (optional) |
+| Plugin              | Purpose                                        |
+| ------------------- | ---------------------------------------------- |
+| `Apply.ts`          | Applies Land-specific code transforms          |
+| `Copy.ts`           | Copies static assets to output directory       |
+| `Transform.ts`      | TypeScript-to-JavaScript transformation config |
+| `Polyfill/Index.ts` | Polyfill injection orchestration               |
+| `RestPlugin.ts`     | Rest OXC compiler integration (optional)       |
 
 ```mermaid
 graph LR
@@ -296,16 +304,17 @@ graph LR
 
 ## Polyfill Injection 🧩
 
-`Output` injects polyfills during compilation for APIs that don't exist in the `Tauri` `WebView`:
+`Output` injects polyfills during compilation for APIs that don't exist in the
+`Tauri` `WebView`:
 
-| Polyfill | Target | Replaces |
-| -------- | -------- | -------- |
-| `Child/` | `child_process` module | No-op stubs |
-| `File/` | `fs` module | Tauri invoke wrappers |
-| `IPC/` | `ipcRenderer` | Tauri event system |
-| `Native/` | Native Node modules | No-op stubs |
-| `Process/` | `process` global | Wind Preload shim integration |
-| `Shared/` | Shared polyfill utilities | Shared initialization |
+| Polyfill   | Target                    | Replaces                      |
+| ---------- | ------------------------- | ----------------------------- |
+| `Child/`   | `child_process` module    | No-op stubs                   |
+| `File/`    | `fs` module               | Tauri invoke wrappers         |
+| `IPC/`     | `ipcRenderer`             | Tauri event system            |
+| `Native/`  | Native Node modules       | No-op stubs                   |
+| `Process/` | `process` global          | Wind Preload shim integration |
+| `Shared/`  | Shared polyfill utilities | Shared initialization         |
 
 - Polyfills are injected via `ESBuild`'s `inject` configuration
 - Prepends the polyfill modules to output bundles
@@ -355,28 +364,35 @@ Output/Target/
 
 ## Shim Compatibility 🛡️
 
-| Low-Level Shim | Coverage Shim |
-| -------- | -------- |
+| Low-Level Shim                | Coverage Shim                   |
+| ----------------------------- | ------------------------------- |
 | Tier: `TierShim=Own\|Preempt` | Tier: `TierShim=Proxy\|Replace` |
-| Engine prototype hooks | Service routing + audit |
+| Engine prototype hooks        | Service routing + audit         |
 
 > This Element supports the `Land` deep-shim interception system. Gated behind
 > `TierShim` env var (default: `None` - zero overhead).
 >
-> **`Output` shim architecture:** `Source/Plugin/Transform/Inject/Shim/Hook.ts` -
-> injects the shim into `web.main.js` at build time. Also
-> `Source/Service/CEL/Land/Shim/` with 7 files - the low-level shim engine hook runtime.
+> **`Output` shim architecture:**
+> `Source/Plugin/Transform/Inject/Shim/Hook.ts` - injects the shim into
+> `web.main.js` at build time. Also `Source/Service/CEL/Land/Shim/` with 7
+> files - the low-level shim engine hook runtime.
 
 ---
 
 ## Related Documentation 📖
 
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) - Extension host (`Output` consumer)
-- [Sky](https://github.com/CodeEditorLand/Sky/tree/Current/Documentation/GitHub/Architecture.md) - UI layer (`Output` consumer)
-- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) - Service layer (`Output` consumer)
-- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) - OXC compiler (optional `Output` backend)
-- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) - Build pipeline
-- [Polyfills](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Polyfills.md) - Full polyfill documentation
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon/tree/Current/Documentation/GitHub/Architecture.md) -
+  Extension host (`Output` consumer)
+- [Sky](https://github.com/CodeEditorLand/Sky/tree/Current/Documentation/GitHub/Architecture.md) -
+  UI layer (`Output` consumer)
+- [Wind](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md) -
+  Service layer (`Output` consumer)
+- [Rest](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md) -
+  OXC compiler (optional `Output` backend)
+- [BuildPipeline](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/BuildPipeline.md) -
+  Build pipeline
+- [Polyfills](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/Polyfills.md) -
+  Full polyfill documentation
 
 ---
 

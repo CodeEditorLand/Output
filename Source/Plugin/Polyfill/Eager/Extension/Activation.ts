@@ -1,6 +1,5 @@
 // Mountain diagnostic bridge - used instead of console.* in browser context.
 const _CELLog = (Message: string): void => {
-
 	try {
 		const Invoke =
 			(window as any).__TAURI__?.core?.invoke ??
@@ -29,17 +28,14 @@ const _CELLog = (Message: string): void => {
  */
 
 interface ServicesAccessor {
-
 	get<T = unknown>(Identifier: unknown): T;
 }
 
 interface ExtensionService {
-
 	activateByEvent: (Event: string) => Promise<unknown>;
 }
 
 interface CelServices {
-
 	invokeFunction: (Callback: (Accessor: ServicesAccessor) => void) => void;
 }
 
@@ -48,7 +44,6 @@ interface CelServices {
 let Fired = false;
 
 export default function EagerExtensionActivation(): void {
-
 	if (typeof window === "undefined") return;
 
 	const Marker = "__LAND_EAGER_EXTENSION_ACTIVATION__";
@@ -62,8 +57,7 @@ export default function EagerExtensionActivation(): void {
 	function FireActivationEvents(): boolean {
 		try {
 			const Services = Land["__CEL_SERVICES__"] as
-				| CelServices
-				| undefined;
+				CelServices | undefined;
 
 			if (!Services || typeof Services.invokeFunction !== "function") {
 				return false;
@@ -74,8 +68,7 @@ export default function EagerExtensionActivation(): void {
 			Services.invokeFunction((Accessor: ServicesAccessor) => {
 				try {
 					const Brands = Land["__CEL_BRANDS__"] as
-						| Record<string, unknown>
-						| undefined;
+						Record<string, unknown> | undefined;
 
 					if (Brands && Brands["IExtensionService"]) {
 						ExtSvc = Accessor.get<ExtensionService>(

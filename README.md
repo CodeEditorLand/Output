@@ -41,7 +41,8 @@
 
 The Build Output & Artifact Management for Land
 
-> **Build processes that produce different artifacts make debugging production issues impossible. Sources of drift:**
+> **Build processes that produce different artifacts make debugging production
+> issues impossible. Sources of drift:**
 >
 > - the machine
 > - the CI environment
@@ -53,7 +54,8 @@ The Build Output & Artifact Management for Land
 > - reproducible
 > - verifiable
 
-*"Compile once, ship anywhere. The build is part of the source, not the environment."*
+_"Compile once, ship anywhere. The build is part of the source, not the
+environment."_
 
 [![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Output/tree/Current/LICENSE)
 [![NPM Version](https://img.shields.io/npm/v/@codeeditorland/output.svg)](https://www.npmjs.com/package/@codeeditorland/output)
@@ -66,27 +68,35 @@ The Build Output & Artifact Management for Land
 
 ## Overview 📋
 
-`Output` is the build system and artifact management package for the `Land` Code Editor. It:
+`Output` is the build system and artifact management package for the `Land` Code
+Editor. It:
 
 - takes source code from multiple places:
-  - the `VS Code` codebase
-  - CodeEditorLand's own editor code
-  - the `Rest` compiler
-- turns it all into the optimized `JavaScript` bundles that `Sky`, `Wind`, and `Cocoon` consume.
+    - the `VS Code` codebase
+    - CodeEditorLand's own editor code
+    - the `Rest` compiler
+- turns it all into the optimized `JavaScript` bundles that `Sky`, `Wind`, and
+  `Cocoon` consume.
 
 `Output` supports two compilation pipelines side by side:
 
 - `esbuild` (fast, established)
 - `Rest` (newer, `OXC`-based)
 
-Projects can use either one, or mix both during migration. The same build configuration on any machine produces the same output: the build result is a function of the source code, not the environment.
+Projects can use either one, or mix both during migration. The same build
+configuration on any machine produces the same output: the build result is a
+function of the source code, not the environment.
 
 **`Output` is engineered to:**
 
-1. **Orchestrate Multi-Compiler Builds** - Support both `esbuild` and `Rest` (`OXC`-based) compilation pipelines with seamless integration.
-2. **Manage Build Artifacts** - Organize and deliver optimized `JavaScript` artifacts for consumption by `Sky`, `Wind`, and `Cocoon`.
-3. **Provide Hybrid Workflows** - Enable incremental migration from `esbuild` to `Rest` through conditional compilation and plugin-based architecture.
-4. **Ensure Build Reproducibility** - Maintain consistent output through deterministic build configurations and artifact verification.
+1. **Orchestrate Multi-Compiler Builds** - Support both `esbuild` and `Rest`
+   (`OXC`-based) compilation pipelines with seamless integration.
+2. **Manage Build Artifacts** - Organize and deliver optimized `JavaScript`
+   artifacts for consumption by `Sky`, `Wind`, and `Cocoon`.
+3. **Provide Hybrid Workflows** - Enable incremental migration from `esbuild` to
+   `Rest` through conditional compilation and plugin-based architecture.
+4. **Ensure Build Reproducibility** - Maintain consistent output through
+   deterministic build configurations and artifact verification.
 
 ```mermaid
 graph LR
@@ -132,36 +142,47 @@ graph LR
 
 **Connection paths:**
 
-| Path | Protocol | Use Case |
-| -------- | -------- | -------- |
-| Source -> `ESBuild/Microsoft/` | Direct file read | VSCode platform code compilation |
-| Source -> `ESBuild/CodeEditorLand/` | Direct file read | CEL platform code compilation |
-| `.ts` -> `RestPlugin` -> Rest binary | `Compiler=Rest` env flag | `OXC`-based TypeScript compilation |
-| `Plugin/Index` -> `Copy/`, `Polyfill/`, `Transform/` | Plugin registry | Composable transform pipeline |
-| `Output/` -> `Sky` | `Target/` artifacts (`workbench.js`, `web.main.js`) | Workbench delivery |
-| `Output/` -> `Cocoon` | `@codeeditorland/output` npm package | Extension host consumption |
-| `Output/` -> `Wind` | `Target/` utilities | Build tooling integration |
+| Path                                                 | Protocol                                            | Use Case                           |
+| ---------------------------------------------------- | --------------------------------------------------- | ---------------------------------- |
+| Source -> `ESBuild/Microsoft/`                       | Direct file read                                    | VSCode platform code compilation   |
+| Source -> `ESBuild/CodeEditorLand/`                  | Direct file read                                    | CEL platform code compilation      |
+| `.ts` -> `RestPlugin` -> Rest binary                 | `Compiler=Rest` env flag                            | `OXC`-based TypeScript compilation |
+| `Plugin/Index` -> `Copy/`, `Polyfill/`, `Transform/` | Plugin registry                                     | Composable transform pipeline      |
+| `Output/` -> `Sky`                                   | `Target/` artifacts (`workbench.js`, `web.main.js`) | Workbench delivery                 |
+| `Output/` -> `Cocoon`                                | `@codeeditorland/output` npm package                | Extension host consumption         |
+| `Output/` -> `Wind`                                  | `Target/` utilities                                 | Build tooling integration          |
 
 ---
 
 ## Key Features 🔐
 
-- **Dual-Compiler Pipeline** - Supports both `esbuild` and `Rest` (`OXC`-based) compilation.
-  - The `Compiler` environment variable selects the active compiler.
-  - The `RestPlugin` intercepts `.ts` files for `OXC` processing with automatic fallback to `esbuild` on errors.
-- **Plugin Architecture** - A composable plugin system where transforms, polyfills, and asset copies plug into a shared build pipeline.
-  - Plugins register through `Plugin/Index.ts`.
-  - Plugins compose into the build via `Apply/Pipeline.ts`.
-  - No hard-coded build steps: everything is a plugin.
-- **Compatibility Polyfills** - The `VS Code` codebase was written for `Electron`, which provides `Node.js` APIs like `child_process`, `fs`, and `process.*`.
-  - `Output` ships polyfills for all of these.
-  - The same code runs inside `Tauri`'s webview without modification.
-- **Asset Management** - Asset copy and style processing through `Source/Asset/Style/`.
-  - Transform plugins handle CSS imports, icon stylesheet URLs, and webview blob URL rewriting.
-- **Service Layer** - Runtime service helpers for `Tauri` (`IPC` helpers) and CodeEditorLand (shared process, search, updates, telemetry, extension gallery).
-  - Provides platform-specific backend integration.
-- **Hybrid TypeScript Workflow** - Support for incremental migration from `esbuild` to `Rest` through conditional compilation.
-  - Source maps are produced in development mode (`NODE_ENV=development`) for both compilers.
+- **Dual-Compiler Pipeline** - Supports both `esbuild` and `Rest` (`OXC`-based)
+  compilation.
+    - The `Compiler` environment variable selects the active compiler.
+    - The `RestPlugin` intercepts `.ts` files for `OXC` processing with
+      automatic fallback to `esbuild` on errors.
+- **Plugin Architecture** - A composable plugin system where transforms,
+  polyfills, and asset copies plug into a shared build pipeline.
+    - Plugins register through `Plugin/Index.ts`.
+    - Plugins compose into the build via `Apply/Pipeline.ts`.
+    - No hard-coded build steps: everything is a plugin.
+- **Compatibility Polyfills** - The `VS Code` codebase was written for
+  `Electron`, which provides `Node.js` APIs like `child_process`, `fs`, and
+  `process.*`.
+    - `Output` ships polyfills for all of these.
+    - The same code runs inside `Tauri`'s webview without modification.
+- **Asset Management** - Asset copy and style processing through
+  `Source/Asset/Style/`.
+    - Transform plugins handle CSS imports, icon stylesheet URLs, and webview
+      blob URL rewriting.
+- **Service Layer** - Runtime service helpers for `Tauri` (`IPC` helpers) and
+  CodeEditorLand (shared process, search, updates, telemetry, extension
+  gallery).
+    - Provides platform-specific backend integration.
+- **Hybrid TypeScript Workflow** - Support for incremental migration from
+  `esbuild` to `Rest` through conditional compilation.
+    - Source maps are produced in development mode (`NODE_ENV=development`) for
+      both compilers.
 
 ```mermaid
 graph LR
@@ -178,51 +199,53 @@ graph LR
 
 ## Core Architecture Principles 🏗️
 
-| Principle | Description | Key Components |
-| -------- | -------- | -------- |
-| **Compiler Agnosticism** | Multiple compiler backends behind a unified plugin interface so compiler choice is a config flag, not a code change. | `ESBuild/Output`, `ESBuild/Rest/Plugin`, `Plugin/Index` |
-| **Deterministic Builds** | Same commit produces same output every time through locked configurations and reproducible build pipelines. | `Configuration/ESBuild/`, `ESBuild/Exclude/` |
-| **Plugin Composability** | Modular plugin system where transforms, polyfills, and copies compose into a single pipeline. | `Plugin/Index`, `Plugin/Type`, `Apply/Pipeline` |
-| **Polyfill Completeness** | Ensure platform code runs outside `Electron` by providing compatible shims for all `Node.js` APIs. | `Polyfill/Child/`, `Polyfill/File/`, `Polyfill/IPC/`, `Polyfill/Native/`, `Polyfill/Process/` |
+| Principle                 | Description                                                                                                          | Key Components                                                                                |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **Compiler Agnosticism**  | Multiple compiler backends behind a unified plugin interface so compiler choice is a config flag, not a code change. | `ESBuild/Output`, `ESBuild/Rest/Plugin`, `Plugin/Index`                                       |
+| **Deterministic Builds**  | Same commit produces same output every time through locked configurations and reproducible build pipelines.          | `Configuration/ESBuild/`, `ESBuild/Exclude/`                                                  |
+| **Plugin Composability**  | Modular plugin system where transforms, polyfills, and copies compose into a single pipeline.                        | `Plugin/Index`, `Plugin/Type`, `Apply/Pipeline`                                               |
+| **Polyfill Completeness** | Ensure platform code runs outside `Electron` by providing compatible shims for all `Node.js` APIs.                   | `Polyfill/Child/`, `Polyfill/File/`, `Polyfill/IPC/`, `Polyfill/Native/`, `Polyfill/Process/` |
 
 ---
 
 ## System Architecture 🏗️
 
-See the pipeline overview under `## Overview` and the compiler flow under `## In the Land Project`. The connection paths table in `## Overview` maps every source path to its protocol and use case.
+See the pipeline overview under `## Overview` and the compiler flow under
+`## In the Land Project`. The connection paths table in `## Overview` maps every
+source path to its protocol and use case.
 
 ---
 
 ## Key Components 🧩
 
-| Component | Path | Description |
-| -------- | -------- | -------- |
-| ESBuild Entry | `Source/ESBuild.ts` | ESBuild entry point and configuration |
-| ESBuild Output | `Source/ESBuild/Output.ts` | ESBuild configuration with ESM format, Node.js platform, ES Next target, and conditional Rest plugin integration |
-| Rest Plugin | `Source/ESBuild/Rest/Plugin.ts` | TypeScript file interception, Rest compiler invocation, source map emission, and fallback to esbuild on errors |
-| Microsoft Targets | `Source/ESBuild/Microsoft/` | VSCode build targets |
-| CodeEditorLand Targets | `Source/ESBuild/CodeEditorLand/` | CEL build targets |
-| Exclude Patterns | `Source/ESBuild/Exclude/` | Module exclusion patterns for build filtering |
-| Plugin Index | `Source/Plugin/Index.ts` | Plugin registration and composition |
-| Plugin Types | `Source/Plugin/Type.ts` | Plugin type definitions |
-| Plugin Apply | `Source/Plugin/Apply.ts` | Plugin application logic |
-| Apply Pipeline | `Source/Apply/Pipeline.ts` | Transform pipeline orchestration |
-| Copy Plugin | `Source/Plugin/Copy.ts` | Asset copy plugin |
-| Polyfill Plugin | `Source/Plugin/Polyfill/` | Polyfill injection plugin |
-| Transform Plugin | `Source/Plugin/Transform/` | AST transform plugin (30+ transform sub-modules) |
-| Child Process Polyfill | `Source/Polyfill/Child/Process/Polyfill.ts` | `child_process` polyfills |
-| File System Polyfill | `Source/Polyfill/File/` | `fs` polyfills |
-| IPC Polyfill | `Source/Polyfill/IPC/` | `Electron` IPC polyfills |
-| Native Module Polyfill | `Source/Polyfill/Native/Module/Polyfill.ts` | Native module polyfills |
-| Process Polyfill | `Source/Polyfill/Process/Polyfill.ts` | `process.*` polyfills |
-| Telemetry Polyfill | `Source/Polyfill/Telemetry.ts` | Telemetry polyfill |
-| Asset Style | `Source/Asset/Style/` | Asset style processing (Editor and Terminal GPU layers) |
-| Tauri Service | `Source/Service/Tauri/` | Tauri IPC service helpers |
-| CEL Service | `Source/Service/CEL/` | CodeEditorLand service helpers |
-| Dev Service | `Source/Service/Dev/Log.ts` | Development service helpers |
-| Trace Service | `Source/Service/Trace.ts` | Build tracing utilities |
-| Build Script | `Source/prepublishOnly.sh` | Build orchestration script |
-| Dev Script | `Source/Run.sh` | Development watch mode |
+| Component              | Path                                        | Description                                                                                                      |
+| ---------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ESBuild Entry          | `Source/ESBuild.ts`                         | ESBuild entry point and configuration                                                                            |
+| ESBuild Output         | `Source/ESBuild/Output.ts`                  | ESBuild configuration with ESM format, Node.js platform, ES Next target, and conditional Rest plugin integration |
+| Rest Plugin            | `Source/ESBuild/Rest/Plugin.ts`             | TypeScript file interception, Rest compiler invocation, source map emission, and fallback to esbuild on errors   |
+| Microsoft Targets      | `Source/ESBuild/Microsoft/`                 | VSCode build targets                                                                                             |
+| CodeEditorLand Targets | `Source/ESBuild/CodeEditorLand/`            | CEL build targets                                                                                                |
+| Exclude Patterns       | `Source/ESBuild/Exclude/`                   | Module exclusion patterns for build filtering                                                                    |
+| Plugin Index           | `Source/Plugin/Index.ts`                    | Plugin registration and composition                                                                              |
+| Plugin Types           | `Source/Plugin/Type.ts`                     | Plugin type definitions                                                                                          |
+| Plugin Apply           | `Source/Plugin/Apply.ts`                    | Plugin application logic                                                                                         |
+| Apply Pipeline         | `Source/Apply/Pipeline.ts`                  | Transform pipeline orchestration                                                                                 |
+| Copy Plugin            | `Source/Plugin/Copy.ts`                     | Asset copy plugin                                                                                                |
+| Polyfill Plugin        | `Source/Plugin/Polyfill/`                   | Polyfill injection plugin                                                                                        |
+| Transform Plugin       | `Source/Plugin/Transform/`                  | AST transform plugin (30+ transform sub-modules)                                                                 |
+| Child Process Polyfill | `Source/Polyfill/Child/Process/Polyfill.ts` | `child_process` polyfills                                                                                        |
+| File System Polyfill   | `Source/Polyfill/File/`                     | `fs` polyfills                                                                                                   |
+| IPC Polyfill           | `Source/Polyfill/IPC/`                      | `Electron` IPC polyfills                                                                                         |
+| Native Module Polyfill | `Source/Polyfill/Native/Module/Polyfill.ts` | Native module polyfills                                                                                          |
+| Process Polyfill       | `Source/Polyfill/Process/Polyfill.ts`       | `process.*` polyfills                                                                                            |
+| Telemetry Polyfill     | `Source/Polyfill/Telemetry.ts`              | Telemetry polyfill                                                                                               |
+| Asset Style            | `Source/Asset/Style/`                       | Asset style processing (Editor and Terminal GPU layers)                                                          |
+| Tauri Service          | `Source/Service/Tauri/`                     | Tauri IPC service helpers                                                                                        |
+| CEL Service            | `Source/Service/CEL/`                       | CodeEditorLand service helpers                                                                                   |
+| Dev Service            | `Source/Service/Dev/Log.ts`                 | Development service helpers                                                                                      |
+| Trace Service          | `Source/Service/Trace.ts`                   | Build tracing utilities                                                                                          |
+| Build Script           | `Source/prepublishOnly.sh`                  | Build orchestration script                                                                                       |
+| Dev Script             | `Source/Run.sh`                             | Development watch mode                                                                                           |
 
 ---
 
@@ -286,7 +309,8 @@ Output/
 
 It:
 
-- pulls source from `VSCode` (`Dependency/`) and optionally the `Rest` compiler binary.
+- pulls source from `VSCode` (`Dependency/`) and optionally the `Rest` compiler
+  binary.
 - supports dual-compiler operation via the `Compiler` environment variable.
 
 When `Compiler=Rest` is set:
@@ -295,13 +319,14 @@ When `Compiler=Rest` is set:
 - spawns the `Rest` binary for `OXC`-based compilation
 - merges results into the `esbuild` output stream
 
-The plugin system (`Plugin/Index.ts`) composes transforms, polyfills, and copies into a single build pipeline orchestrated by `Apply/Pipeline.ts`.
+The plugin system (`Plugin/Index.ts`) composes transforms, polyfills, and copies
+into a single build pipeline orchestrated by `Apply/Pipeline.ts`.
 
-| Consumer | Artifact | Format |
-| -------- | -------- | -------- |
-| `Sky` | `workbench.js` + `web.main.js` | ESM bundles from `Target/` |
-| `Cocoon` | `@codeeditorland/output` npm package | Node.js ESM |
-| `Wind` | Output utilities | Build tooling modules |
+| Consumer | Artifact                             | Format                     |
+| -------- | ------------------------------------ | -------------------------- |
+| `Sky`    | `workbench.js` + `web.main.js`       | ESM bundles from `Target/` |
+| `Cocoon` | `@codeeditorland/output` npm package | Node.js ESM                |
+| `Wind`   | Output utilities                     | Build tooling modules      |
 
 ```mermaid
 graph TB
@@ -320,28 +345,30 @@ graph TB
 
 `Output` supports two compilation backends:
 
-| Backend | Runtime | Strength |
-| -------- | -------- | -------- |
-| `esbuild` | Go-based | Rich plugin ecosystem, general bundling |
+| Backend      | Runtime            | Strength                                               |
+| ------------ | ------------------ | ------------------------------------------------------ |
+| `esbuild`    | Go-based           | Rich plugin ecosystem, general bundling                |
 | `Rest (OXC)` | Rust-based (`OXC`) | Ultra-fast TypeScript compilation, parallel processing |
 
 `Rest` leverages the OXC (Oxidation Compiler) ecosystem:
 
-- `oxc_parser` - Ultra-fast `JavaScript`/`TypeScript` parser with ESTree compatibility
-- `oxc_transformer` - AST transformation engine supporting `TypeScript`, `JSX`, and modern `ECMAScript` features
+- `oxc_parser` - Ultra-fast `JavaScript`/`TypeScript` parser with ESTree
+  compatibility
+- `oxc_transformer` - AST transformation engine supporting `TypeScript`, `JSX`,
+  and modern `ECMAScript` features
 - `oxc_codegen` - Efficient code emission from AST
 - `oxc_semantic` - Semantic analysis and symbol table construction
 
 ### Configuration Options ⚙️
 
-| Variable | Default | Description |
-| -------- | -------- | -------- |
-| `Compiler` | `esbuild` | Compiler to use (`esbuild` or `Rest`) |
-| `REST_BINARY_PATH` | auto-detect | Override Rest binary location |
-| `REST_OPTIONS` | empty | Additional Rest compiler flags |
-| `REST_VERBOSE` | `false` | Enable verbose Rest logging |
-| `Dependency` | `CodeEditorLand/Editor` | Source dependency to process |
-| `NODE_ENV` | `production` | Build environment (`development` or `production`) |
+| Variable           | Default                 | Description                                       |
+| ------------------ | ----------------------- | ------------------------------------------------- |
+| `Compiler`         | `esbuild`               | Compiler to use (`esbuild` or `Rest`)             |
+| `REST_BINARY_PATH` | auto-detect             | Override Rest binary location                     |
+| `REST_OPTIONS`     | empty                   | Additional Rest compiler flags                    |
+| `REST_VERBOSE`     | `false`                 | Enable verbose Rest logging                       |
+| `Dependency`       | `CodeEditorLand/Editor` | Source dependency to process                      |
+| `NODE_ENV`         | `production`            | Build environment (`development` or `production`) |
 
 ---
 
@@ -401,13 +428,13 @@ export NODE_ENV=development
 
 `Output` enforces security at multiple layers:
 
-| Layer | Mechanism |
-| -------- | -------- |
-| **Deterministic Outputs** | Same commit produces same artifacts - no supply-chain drift |
-| **Plugin Isolation** | Plugin transforms operate on AST nodes, never raw system access |
-| **Polyfill Boundaries** | Polyfills shim specific `Node.js` APIs only - no ambient `Electron` privileges |
-| **Compiler Separation** | Rest and esbuild run as separate processes - compiler crashes don't affect the host |
-| **Dependency Locking** | `package.json` locks all dependencies; `esbuild` version pinned via badge contract |
+| Layer                     | Mechanism                                                                           |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| **Deterministic Outputs** | Same commit produces same artifacts - no supply-chain drift                         |
+| **Plugin Isolation**      | Plugin transforms operate on AST nodes, never raw system access                     |
+| **Polyfill Boundaries**   | Polyfills shim specific `Node.js` APIs only - no ambient `Electron` privileges      |
+| **Compiler Separation**   | Rest and esbuild run as separate processes - compiler crashes don't affect the host |
+| **Dependency Locking**    | `package.json` locks all dependencies; `esbuild` version pinned via badge contract  |
 
 ---
 
@@ -415,58 +442,74 @@ export NODE_ENV=development
 
 `Output` is designed to be compatible with:
 
-| Target | Integration |
-| -------- | -------- |
-| `Sky` | Produces `workbench.js` and `web.main.js` ESM bundles |
-| `Cocoon` | Published as `@codeeditorland/output` npm package |
-| `Wind` | Build tooling integration via `Target/` artifacts |
-| `esbuild` | Full plugin ecosystem support via `ESBuild/` configuration |
+| Target       | Integration                                                     |
+| ------------ | --------------------------------------------------------------- |
+| `Sky`        | Produces `workbench.js` and `web.main.js` ESM bundles           |
+| `Cocoon`     | Published as `@codeeditorland/output` npm package               |
+| `Wind`       | Build tooling integration via `Target/` artifacts               |
+| `esbuild`    | Full plugin ecosystem support via `ESBuild/` configuration      |
 | `Rest (OXC)` | `OXC`-based TypeScript compilation via `ESBuild/Rest/Plugin.ts` |
 
 ---
 
 ## API Reference 📖
 
-- `ESBuild.ts` - [ESBuild.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/ESBuild.ts)
-  - ESBuild entry point and configuration
-- `ESBuild/Output.ts` - [ESBuild/Output.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/ESBuild/Output.ts)
-  - ESBuild output compilation settings with ESM format
-- `ESBuild/Rest/Plugin.ts` - [ESBuild/Rest/Plugin.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/ESBuild/Rest/Plugin.ts)
-  - Rest (OXC) compiler plugin integration
-- `Plugin/Index.ts` - [Plugin/Index.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/Plugin/Index.ts)
-  - Plugin registration and composition
-- `Plugin/Type.ts` - [Plugin/Type.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/Plugin/Type.ts)
-  - Plugin type definitions
-- `Apply/Pipeline.ts` - [Apply/Pipeline.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/Apply/Pipeline.ts)
-  - Transform pipeline orchestration
+- `ESBuild.ts` -
+  [ESBuild.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/ESBuild.ts)
+    - ESBuild entry point and configuration
+- `ESBuild/Output.ts` -
+  [ESBuild/Output.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/ESBuild/Output.ts)
+    - ESBuild output compilation settings with ESM format
+- `ESBuild/Rest/Plugin.ts` -
+  [ESBuild/Rest/Plugin.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/ESBuild/Rest/Plugin.ts)
+    - Rest (OXC) compiler plugin integration
+- `Plugin/Index.ts` -
+  [Plugin/Index.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/Plugin/Index.ts)
+    - Plugin registration and composition
+- `Plugin/Type.ts` -
+  [Plugin/Type.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/Plugin/Type.ts)
+    - Plugin type definitions
+- `Apply/Pipeline.ts` -
+  [Apply/Pipeline.ts](https://github.com/CodeEditorLand/Output/tree/Current/Source/Apply/Pipeline.ts)
+    - Transform pipeline orchestration
 - [`Output` NPM Package](https://www.npmjs.com/package/@codeeditorland/output)
 
 ---
 
 ## License 📖
 
-This project is released into the public domain under the Creative Commons CC0 Universal license. You are free to:
+This project is released into the public domain under the Creative Commons CC0
+Universal license. You are free to:
 
 - use this work
 - modify this work
 - distribute this work
 - build upon this work for any purpose, without any restrictions
 
-For the full legal text, see the [`LICENSE`](https://github.com/CodeEditorLand/Output/tree/Current/LICENSE) file.
+For the full legal text, see the
+[`LICENSE`](https://github.com/CodeEditorLand/Output/tree/Current/LICENSE) file.
 
 ---
 
 ## Changelog 📖
 
-Stay updated with our progress. See [`CHANGELOG.md`](https://github.com/CodeEditorLand/Output/tree/Current/CHANGELOG.md) for a history of changes.
+Stay updated with our progress. See
+[`CHANGELOG.md`](https://github.com/CodeEditorLand/Output/tree/Current/CHANGELOG.md)
+for a history of changes.
 
 ---
 
 ## Funding & Acknowledgements 📖
 
-`Land` is proud to be an open-source endeavor. Our journey is significantly supported by the organizations and projects that believe in the future of open-source software.
+`Land` is proud to be an open-source endeavor. Our journey is significantly
+supported by the organizations and projects that believe in the future of
+open-source software.
 
-This project is funded through [NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by [NLnet](https://NLnet.NL) with financial support from the European Commission's [Next Generation Internet](https://ngi.eu) program. Learn more at the [NLnet project page](https://NLnet.NL/project/Land).
+This project is funded through
+[NGI0 Commons Fund](https://NLnet.NL/commonsfund), a fund established by
+[NLnet](https://NLnet.NL) with financial support from the European Commission's
+[Next Generation Internet](https://ngi.eu) program. Learn more at the
+[NLnet project page](https://NLnet.NL/project/Land).
 
 <table>
 	<thead>
@@ -523,12 +566,15 @@ This project is funded through [NGI0 Commons Fund](https://NLnet.NL/commonsfund)
 
 ## Related Documentation 📖
 
-- [Architecture Overview](https://Editor.Land/Doc/architecture) - `Land` system architecture
-- [Rest](https://github.com/CodeEditorLand/Rest) - `Rust`/`OXC` TypeScript compiler
+- [Architecture Overview](https://Editor.Land/Doc/architecture) - `Land` system
+  architecture
+- [Rest](https://github.com/CodeEditorLand/Rest) - `Rust`/`OXC` TypeScript
+  compiler
 - [Cocoon](https://github.com/CodeEditorLand/Cocoon) - `Node.js` extension host
 - [Sky](https://github.com/CodeEditorLand/Sky) - Workbench shell
 - [Wind](https://github.com/CodeEditorLand/Wind) - Build tooling and utilities
-- [CHANGELOG.md](https://github.com/CodeEditorLand/Output/tree/Current/CHANGELOG.md) - Release history for `Output`
+- [CHANGELOG.md](https://github.com/CodeEditorLand/Output/tree/Current/CHANGELOG.md) -
+  Release history for `Output`
 
 ---
 

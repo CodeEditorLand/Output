@@ -1,26 +1,29 @@
 {
 	"name": "@codeeditorland/output",
 	"version": "0.0.1",
-	"private": false,
+	"type": "module",
 	"description": "Output ⚫",
-	"homepage": "https://GitHub.Com/CodeEditorLand/Output?tab=readme-ov-file",
-	"bugs": {
-		"url": "https://GitHub.Com/CodeEditorLand/Output/issues"
-	},
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/CodeEditorLand/Output.git"
 	},
-	"license": "SEE LICENSE IN LICENSE",
+	"homepage": "https://GitHub.Com/CodeEditorLand/Output?tab=readme-ov-file",
+	"bugs": {
+		"url": "https://GitHub.Com/CodeEditorLand/Output/issues"
+	},
 	"author": {
 		"name": "Source 🖋️ Open 👐🏻",
 		"email": "Source/Open@Editor.Land",
 		"url": "https://Editor.Land"
 	},
-	"type": "module",
+	"license": "SEE LICENSE IN LICENSE",
+	"private": false,
 	"scripts": {
 		"Run": "sh Source/Run.sh",
 		"prepublishOnly": "sh Source/prepublishOnly.sh"
+	},
+	"optionalDependencies": {
+		"@codeeditorland/rest": "0.0.1"
 	},
 	"devDependencies": {
 		"@playform/build": "0.3.5",
@@ -41,9 +44,6 @@
 		"trusted-types": "2.0.0",
 		"typescript": "7.0.2",
 		"winreg": "1.2.5"
-	},
-	"optionalDependencies": {
-		"@codeeditorland/rest": "0.0.1"
 	},
 	"publishConfig": {
 		"access": "public",

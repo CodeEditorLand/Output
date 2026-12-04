@@ -40,45 +40,31 @@
  */
 
 import { Disposable } from "../../../../base/common/lifecycle.js";
-
 import { Schemas } from "../../../../base/common/network.js";
-
 import { URI } from "../../../../base/common/uri.js";
-
 import { IModelService } from "../../../../editor/common/services/model.js";
-
 import { IFileService } from "../../../../platform/files/common/files.js";
-
 import {
 	InstantiationType,
 	registerSingleton,
 } from "../../../../platform/instantiation/common/extensions.js";
-
 import { IInstantiationService } from "../../../../platform/instantiation/common/instantiation.js";
-
 import { ILogService } from "../../../../platform/log/common/log.js";
-
 import { ITelemetryService } from "../../../../platform/telemetry/common/telemetry.js";
-
 import { IUriIdentityService } from "../../../../platform/uriIdentity/common/uriIdentity.js";
-
 import { IEditorService } from "../../editor/common/editorService.js";
-
 import { IExtensionService } from "../../extensions/common/extensions.js";
-
 import {
 	ISearchService,
 	SearchErrorCode,
 	SearchProviderType,
 } from "../common/search.js";
-
 import { SearchService } from "../common/searchService.js";
 
 // A failed backend call is reported as a tagged rejection, never as an empty
 // success. `SearchService#searchWithProviders` deserializes the rejection into
 // a `SearchError` which the search view surfaces as a visible workbench error.
 class SearchBackendError extends Error {
-
 	constructor(Operation, Detail) {
 		super(`Search backend failure in ${Operation}: ${Detail}`);
 
@@ -94,7 +80,6 @@ const DescribeError = (Error) =>
 	Error && Error.message ? String(Error.message) : String(Error);
 
 const Warn = (LogService, Message) => {
-
 	if (LogService && typeof LogService.warn === "function") {
 		LogService.warn(Message);
 	} else {
@@ -105,14 +90,12 @@ const Warn = (LogService, Message) => {
 // Always throws; callers `return FailSearch(...)` so a rejected invoke cannot
 // fall through into an empty-result return.
 const FailSearch = (LogService, Error) => {
-
 	Warn(LogService, Error && Error.message ? Error.message : String(Error));
 
 	throw Error;
 };
 
 const TauriInvoke = (Operation, Channel, Args) => {
-
 	const Bridge = (globalThis && globalThis.__TAURI__) || null;
 
 	const Invoke =
@@ -135,16 +118,17 @@ const TauriInvoke = (Operation, Channel, Args) => {
 			params: Args,
 		}).then(
 			(Value) => {
-
 				if (Value === undefined || Value === null) {
 					throw new SearchBackendError(
 						Operation,
+
 						"the backend returned no result",
 					);
 				}
 
 				return Value;
 			},
+
 			(Error) => {
 				throw Error instanceof SearchBackendError
 					? Error
@@ -161,7 +145,6 @@ const TauriInvoke = (Operation, Channel, Args) => {
 };
 
 const ToUri = (Raw) => {
-
 	try {
 		return typeof Raw === "string" ? URI.parse(Raw) : URI.revive(Raw);
 	} catch {
@@ -170,7 +153,6 @@ const ToUri = (Raw) => {
 };
 
 const BuildIncludePattern = (Query) => {
-
 	if (!Query) return "**";
 
 	if (typeof Query.filePattern === "string" && Query.filePattern.length > 0) {
@@ -178,7 +160,6 @@ const BuildIncludePattern = (Query) => {
 	}
 
 	const Folders = Array.isArray(Query.folderQueries)
-
 		? Query.folderQueries
 		: [];
 
@@ -188,7 +169,6 @@ const BuildIncludePattern = (Query) => {
 };
 
 const BuildExcludePattern = (Query) => {
-
 	if (!Query) return "";
 
 	const Sources = [];
@@ -198,7 +178,6 @@ const BuildExcludePattern = (Query) => {
 	}
 
 	const Folders = Array.isArray(Query.folderQueries)
-
 		? Query.folderQueries
 		: [];
 
@@ -224,7 +203,6 @@ const BuildExcludePattern = (Query) => {
 };
 
 class MountainTauriSearchProvider extends Disposable {
-
 	constructor(LogService) {
 		super();
 
@@ -271,8 +249,10 @@ class MountainTauriSearchProvider extends Disposable {
 		if (!Array.isArray(Raw)) {
 			return FailSearch(
 				this.LogService,
+
 				new SearchBackendError(
 					"fileSearch",
+
 					"the backend returned a malformed result",
 				),
 			);
@@ -286,7 +266,9 @@ class MountainTauriSearchProvider extends Disposable {
 			if (Token && Token.isCancellationRequested) {
 				return {
 					results: Results,
+
 					messages: [],
+
 					limitHit: Results.length >= Cap,
 				};
 			}
@@ -369,8 +351,10 @@ class MountainTauriSearchProvider extends Disposable {
 		if (!Array.isArray(Raw)) {
 			return FailSearch(
 				this.LogService,
+
 				new SearchBackendError(
 					"textSearch",
+
 					"the backend returned a malformed result",
 				),
 			);
@@ -386,7 +370,9 @@ class MountainTauriSearchProvider extends Disposable {
 			if (Token && Token.isCancellationRequested) {
 				return {
 					results: Results,
+
 					messages: [],
+
 					limitHit: TotalMatches >= Cap,
 				};
 			}
@@ -398,8 +384,10 @@ class MountainTauriSearchProvider extends Disposable {
 			if (!Array.isArray(File.matches)) {
 				return FailSearch(
 					this.LogService,
+
 					new SearchBackendError(
 						"textSearch",
+
 						"the backend returned a malformed per-file match list",
 					),
 				);
@@ -412,7 +400,11 @@ class MountainTauriSearchProvider extends Disposable {
 			for (const Match of Matches) {
 				if (Token && Token.isCancellationRequested) break;
 
-				const Line = Math.max(0, ((Match && Match.lineNumber) || 1) - 1);
+				const Line = Math.max(
+					0,
+
+					((Match && Match.lineNumber) || 1) - 1,
+				);
 
 				const Cols = Array.isArray(Match && Match.columns)
 					? Match.columns
@@ -421,7 +413,14 @@ class MountainTauriSearchProvider extends Disposable {
 				const Ranges =
 					Cols.length > 0
 						? Cols
-						: [{ start: 0, end: ((Match && Match.preview) || "").length }];
+						: [
+								{
+									start: 0,
+
+									end: ((Match && Match.preview) || "")
+										.length,
+								},
+							];
 
 				const RangeLocations = [];
 
@@ -461,7 +460,9 @@ class MountainTauriSearchProvider extends Disposable {
 			if (Token && Token.isCancellationRequested) {
 				return {
 					results: Results,
+
 					messages: [],
+
 					limitHit: TotalMatches >= Cap,
 				};
 			}
@@ -489,7 +490,6 @@ class MountainTauriSearchProvider extends Disposable {
 // Mirrors the upstream `out/.../browser/searchService.js` block so the DI
 // container resolves each service the same way it does for stock VS Code.
 class RemoteSearchService extends SearchService {
-
 	declare instantiationService: any;
 
 	constructor(

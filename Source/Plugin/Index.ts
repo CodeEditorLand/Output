@@ -724,7 +724,6 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		// immediately after IInstantiationService is created. Gated by
 		// TierShim env var (None → no-op). Audit proxy / service
 		// replacement / container ownership per the shim level.
-		// See: .hermes/microsoft/04-Atomic-Task-List.md
 		InjectShimHook,
 
 		// Instrument the bundled vscode.git extension's `out/main.js` +

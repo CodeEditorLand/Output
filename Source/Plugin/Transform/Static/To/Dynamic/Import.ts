@@ -41,7 +41,7 @@ const Plugin: TransformPlugin = {
 		process.env["Electron"] === "true" &&
 		// `Pack` is the space-separated list of bundled-workbench variants
 		// (`electron`, `browser`, `sessions`, `workbench`) - set by every
-		// `*-bundled` profile in `Maintain/{Release,Debug}/Build.sh`. When
+		// `*-bundled` profile in `Maintain build`. When
 		// any variant is selected, Sky's Vite handles the import graph;
 		// rewriting here would defeat that.
 		!(process.env["Pack"] ?? "").trim(),

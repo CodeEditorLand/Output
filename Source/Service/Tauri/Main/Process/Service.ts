@@ -1026,7 +1026,11 @@ class TauriChannel implements IChannel {
 				InvokeMountain(
 					`${this.RoutePrefix}:${Command}`,
 
-					Argument !== undefined ? (Array.isArray(Argument) ? Argument : [Argument]) : [],
+					Argument !== undefined
+						? Array.isArray(Argument)
+							? Argument
+							: [Argument]
+						: [],
 				).catch(() => {});
 			}
 
@@ -1086,7 +1090,11 @@ class TauriChannel implements IChannel {
 			const MountainMethod = `${this.RoutePrefix}:${Command}`;
 
 			const Params =
-				Argument !== undefined ? (Array.isArray(Argument) ? Argument : [Argument]) : [];
+				Argument !== undefined
+					? Array.isArray(Argument)
+						? Argument
+						: [Argument]
+					: [];
 
 			// Per-subsystem Node track (TIER-SYSTEM Step 4b, lockstep with Wind).
 			const _EffectiveTier = _ResolveTierForRoute(this.RoutePrefix);
@@ -1216,7 +1224,11 @@ class TauriChannel implements IChannel {
 			const NodeMethod = `${this.ChannelName}:${Command}`;
 
 			const NodeParams =
-				Argument !== undefined ? (Array.isArray(Argument) ? Argument : [Argument]) : [];
+				Argument !== undefined
+					? Array.isArray(Argument)
+						? Argument
+						: [Argument]
+					: [];
 
 			try {
 				return (await _InvokeViaNode(NodeMethod, NodeParams)) as T;
@@ -1297,7 +1309,11 @@ class TauriChannel implements IChannel {
 		) {
 			return ((Listener: (DataOrErrorOrEnd: unknown) => void) => {
 				const Params =
-					Argument !== undefined ? (Array.isArray(Argument) ? Argument : [Argument]) : [];
+					Argument !== undefined
+						? Array.isArray(Argument)
+							? Argument
+							: [Argument]
+						: [];
 
 				// Same-class requirement as Wind's TauriMainProcessService:
 				// the workbench checks `instanceof VSBuffer`, so prefer the

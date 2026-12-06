@@ -35,7 +35,7 @@
 
 import type {
 	IpcRenderer,
-	IpcRendererEvent,
+	IPCRendererEvent,
 } from "@codeeditorland/output/Target/Microsoft/VSCode/vs/base/parts/sandbox/electron-browser/electronTypes.js";
 
 // ============================================================================
@@ -357,13 +357,13 @@ function SerializeIPC(Data: unknown): Uint8Array {
 function DeserializeIPC(Buffer: ArrayBuffer): unknown {
 	const View = new Uint8Array(Buffer);
 
-	let Pos = 0;
+	let Position = 0;
 
 	function ReadVQL(): number {
 		let Value = 0;
 
 		for (let N = 0; ; N += 7) {
-			const Byte = View[Pos++];
+			const Byte = View[Position++];
 
 			Value |= (Byte & 0x7f) << N;
 
@@ -372,55 +372,55 @@ function DeserializeIPC(Buffer: ArrayBuffer): unknown {
 	}
 
 	function Read(): unknown {
-		const Type = View[Pos++];
+		const Type = View[Position++];
 
 		switch (Type) {
 			case 0:
 				return undefined;
 
 			case 1: {
-				const Len = ReadVQL();
+				const Length = ReadVQL();
 
-				const Str = new TextDecoder().decode(
-					View.slice(Pos, Pos + Len),
+				const DecodedText = new TextDecoder().decode(
+					View.slice(Position, Position + Length),
 				);
 
-				Pos += Len;
+				Position += Length;
 
-				return Str;
+				return DecodedText;
 			}
 
 			case 2:
 			case 3: {
-				const Len = ReadVQL();
+				const Length = ReadVQL();
 
-				const Buf = View.slice(Pos, Pos + Len);
+				const Buf = View.slice(Position, Position + Length);
 
-				Pos += Len;
+				Position += Length;
 
 				return Buf;
 			}
 
 			case 4: {
-				const Len = ReadVQL();
+				const Length = ReadVQL();
 
 				const Arr: unknown[] = [];
 
-				for (let I = 0; I < Len; I++) Arr.push(Read());
+				for (let I = 0; I < Length; I++) Arr.push(Read());
 
 				return Arr;
 			}
 
 			case 5: {
-				const Len = ReadVQL();
+				const Length = ReadVQL();
 
-				const Str = new TextDecoder().decode(
-					View.slice(Pos, Pos + Len),
+				const DecodedText = new TextDecoder().decode(
+					View.slice(Position, Position + Length),
 				);
 
-				Pos += Len;
+				Position += Length;
 
-				return JSON.parse(Str);
+				return JSON.parse(DecodedText);
 			}
 
 			case 6:
@@ -454,13 +454,13 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 } {
 	const View = new Uint8Array(Buffer);
 
-	let Pos = 0;
+	let Position = 0;
 
 	function ReadVQL(): number {
 		let Value = 0;
 
 		for (let N = 0; ; N += 7) {
-			const Byte = View[Pos++];
+			const Byte = View[Position++];
 
 			Value |= (Byte & 0x7f) << N;
 
@@ -469,53 +469,53 @@ function ParseIPCMessage(Buffer: ArrayBuffer): {
 	}
 
 	function Read(): unknown {
-		const Type = View[Pos++];
+		const Type = View[Position++];
 
 		switch (Type) {
 			case 0:
 				return undefined;
 
 			case 1: {
-				const Len = ReadVQL();
+				const Length = ReadVQL();
 
-				const Str = new TextDecoder().decode(
-					View.slice(Pos, Pos + Len),
+				const DecodedText = new TextDecoder().decode(
+					View.slice(Position, Position + Length),
 				);
 
-				Pos += Len;
+				Position += Length;
 
-				return Str;
+				return DecodedText;
 			}
 
 			case 2:
 			case 3: {
-				const Len = ReadVQL();
+				const Length = ReadVQL();
 
-				Pos += Len;
+				Position += Length;
 
-				return View.slice(Pos - Len, Pos);
+				return View.slice(Position - Length, Position);
 			}
 
 			case 4: {
-				const Len = ReadVQL();
+				const Length = ReadVQL();
 
 				const Arr: unknown[] = [];
 
-				for (let I = 0; I < Len; I++) Arr.push(Read());
+				for (let I = 0; I < Length; I++) Arr.push(Read());
 
 				return Arr;
 			}
 
 			case 5: {
-				const Len = ReadVQL();
+				const Length = ReadVQL();
 
-				const Str = new TextDecoder().decode(
-					View.slice(Pos, Pos + Len),
+				const DecodedText = new TextDecoder().decode(
+					View.slice(Position, Position + Length),
 				);
 
-				Pos += Len;
+				Position += Length;
 
-				return JSON.parse(Str);
+				return JSON.parse(DecodedText);
 			}
 
 			case 6:
@@ -721,7 +721,7 @@ class IPCRendererImpl implements IpcRenderer {
 	// Track event listeners by channel
 	listeners = new Map<
 		string,
-		Set<(event: IpcRendererEvent, ...args: unknown[]) => void>
+		Set<(event: IPCRendererEvent, ...args: unknown[]) => void>
 	>();
 
 	// Track reply handlers
@@ -732,15 +732,15 @@ class IPCRendererImpl implements IpcRenderer {
 	// Track once listeners
 	onceListeners = new Map<
 		string,
-		Set<WeakRef<(event: IpcRendererEvent, ...args: unknown[]) => void>>
+		Set<WeakRef<(event: IPCRendererEvent, ...args: unknown[]) => void>>
 	>();
 
 	/**
 	 * Emit a vscode:message event to registered listeners (loopback)
 	 */
 	private emitMessage(Data: Uint8Array | ArrayBuffer): void {
-		const Event: IpcRendererEvent = {
-			sender: {} as IpcRendererEvent["sender"],
+		const Event: IPCRendererEvent = {
+			sender: {} as IPCRendererEvent["sender"],
 
 			senderId: 0,
 
@@ -783,7 +783,7 @@ class IPCRendererImpl implements IpcRenderer {
 
 			// RequestType.Promise = 100
 			if (Type === 100) {
-				const RequestId = HeaderArr[1] as number;
+				const RequestID = HeaderArr[1] as number;
 
 				const ChannelName = HeaderArr[2] as string;
 
@@ -809,7 +809,7 @@ class IPCRendererImpl implements IpcRenderer {
 					InvokeMountainRaw(TauriCommand, TauriParameters)
 						.then((Result) => {
 							const Response = BuildIPCMessage(
-								[201, RequestId],
+								[201, RequestID],
 
 								Result,
 							);
@@ -823,7 +823,7 @@ class IPCRendererImpl implements IpcRenderer {
 									: String(Error);
 
 							const Response = BuildIPCMessage(
-								[202, RequestId],
+								[202, RequestID],
 
 								Message,
 							);
@@ -851,7 +851,7 @@ class IPCRendererImpl implements IpcRenderer {
 
 					// PromiseError format: [202, requestId], errorMessage
 					const Response = BuildIPCMessage(
-						[202, RequestId],
+						[202, RequestID],
 
 						ErrorMessage,
 					);
@@ -860,7 +860,7 @@ class IPCRendererImpl implements IpcRenderer {
 				} else {
 					// PromiseSuccess (201) + stub data
 					const Response = BuildIPCMessage(
-						[201, RequestId],
+						[201, RequestID],
 
 						StubResponse,
 					);
@@ -871,7 +871,7 @@ class IPCRendererImpl implements IpcRenderer {
 
 			// RequestType.EventListen = 102
 			else if (Type === 102) {
-				const RequestId = HeaderArr[1] as number;
+				const RequestID = HeaderArr[1] as number;
 
 				const ChannelName = HeaderArr[2] as string;
 
@@ -1044,7 +1044,7 @@ class IPCRendererImpl implements IpcRenderer {
 	on(
 		channel: string,
 
-		listener: (event: IpcRendererEvent, ...args: unknown[]) => void,
+		listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
 	): this {
 		if (!this.listeners.has(channel)) {
 			this.listeners.set(channel, new Set());
@@ -1064,7 +1064,7 @@ class IPCRendererImpl implements IpcRenderer {
 	once(
 		channel: string,
 
-		listener: (event: IpcRendererEvent, ...args: unknown[]) => void,
+		listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
 	): this {
 		if (!this.onceListeners.has(channel)) {
 			this.onceListeners.set(channel, new Set());
@@ -1074,7 +1074,7 @@ class IPCRendererImpl implements IpcRenderer {
 
 		// Create wrapper that removes listener after first call
 		const wrappedListener = (
-			_event: IpcRendererEvent,
+			_event: IPCRendererEvent,
 			...args: unknown[]
 		) => {
 			listener(_event, ...args);
@@ -1093,7 +1093,7 @@ class IPCRendererImpl implements IpcRenderer {
 	removeListener(
 		channel: string,
 
-		listener: (event: IpcRendererEvent, ...args: unknown[]) => void,
+		listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
 	): this {
 		const channelListeners = this.listeners.get(channel);
 
@@ -1175,7 +1175,7 @@ class IPCRendererImpl implements IpcRenderer {
 	private registerTauriListener(
 		_channel: string,
 
-		_listener: (event: IpcRendererEvent, ...args: unknown[]) => void,
+		_listener: (event: IPCRendererEvent, ...args: unknown[]) => void,
 	): void {
 		// Note: Full event listener registration requires Tauri event system
 		// This is a placeholder - actual implementation depends on Tauri setup

@@ -989,7 +989,7 @@ class TauriChannel implements IChannel {
 	async call<T>(
 		Command: string,
 
-		Arg?: unknown,
+		Argument?: unknown,
 
 		_CancellationToken?: unknown,
 	): Promise<T> {
@@ -1026,7 +1026,7 @@ class TauriChannel implements IChannel {
 				InvokeMountain(
 					`${this.RoutePrefix}:${Command}`,
 
-					Arg !== undefined ? (Array.isArray(Arg) ? Arg : [Arg]) : [],
+					Argument !== undefined ? (Array.isArray(Argument) ? Argument : [Argument]) : [],
 				).catch(() => {});
 			}
 
@@ -1086,7 +1086,7 @@ class TauriChannel implements IChannel {
 			const MountainMethod = `${this.RoutePrefix}:${Command}`;
 
 			const Params =
-				Arg !== undefined ? (Array.isArray(Arg) ? Arg : [Arg]) : [];
+				Argument !== undefined ? (Array.isArray(Argument) ? Argument : [Argument]) : [];
 
 			// Per-subsystem Node track (TIER-SYSTEM Step 4b, lockstep with Wind).
 			const _EffectiveTier = _ResolveTierForRoute(this.RoutePrefix);
@@ -1216,7 +1216,7 @@ class TauriChannel implements IChannel {
 			const NodeMethod = `${this.ChannelName}:${Command}`;
 
 			const NodeParams =
-				Arg !== undefined ? (Array.isArray(Arg) ? Arg : [Arg]) : [];
+				Argument !== undefined ? (Array.isArray(Argument) ? Argument : [Argument]) : [];
 
 			try {
 				return (await _InvokeViaNode(NodeMethod, NodeParams)) as T;
@@ -1236,7 +1236,7 @@ class TauriChannel implements IChannel {
 		return undefined as T;
 	}
 
-	listen<T>(Event: string, Arg?: unknown): VSCodeEvent<T> {
+	listen<T>(Event: string, Argument?: unknown): VSCodeEvent<T> {
 		_Trace("ipc", `listen:${this.ChannelName}.${Event}`);
 
 		// Channel-event subscriptions that route through Tauri's event
@@ -1297,7 +1297,7 @@ class TauriChannel implements IChannel {
 		) {
 			return ((Listener: (DataOrErrorOrEnd: unknown) => void) => {
 				const Params =
-					Arg !== undefined ? (Array.isArray(Arg) ? Arg : [Arg]) : [];
+					Argument !== undefined ? (Array.isArray(Argument) ? Argument : [Argument]) : [];
 
 				// Same-class requirement as Wind's TauriMainProcessService:
 				// the workbench checks `instanceof VSBuffer`, so prefer the

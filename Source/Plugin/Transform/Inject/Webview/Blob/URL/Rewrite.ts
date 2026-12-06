@@ -1,5 +1,5 @@
 /**
- * InjectWebviewBlobUrlRewrite - rewrite 'vscode-file://' and
+ * InjectWebviewBlobURLRewrite - rewrite 'vscode-file://' and
  * 'vscode-webview-resource://' asset URLs in the webview inner-iframe's
  * rendered HTML to 'blob:' URLs fetched via the outer shell's 'fetch()'.
  *
@@ -348,18 +348,18 @@ const Plugin: TransformPlugin = {
 
 		const InsertBefore = "</body>";
 
-		const Idx = Source.lastIndexOf(InsertBefore);
+		const Index = Source.lastIndexOf(InsertBefore);
 
-		if (Idx < 0) {
+		if (Index < 0) {
 			return { Kind: "Unchanged" };
 		}
 
 		const Next =
-			Source.slice(0, Idx) +
+			Source.slice(0, Index) +
 			"\n" +
 			BlobRewriteScript +
 			"\n" +
-			Source.slice(Idx);
+			Source.slice(Index);
 
 		return { Kind: "Rewrite", Source: Next };
 	},

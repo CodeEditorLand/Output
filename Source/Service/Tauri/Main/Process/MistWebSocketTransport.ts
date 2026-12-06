@@ -36,13 +36,13 @@ const _Trace = (Tag: string, Message: string): void => {
 };
 
 function _BackoffMs(): number {
-	const Idx = Math.min(_reconnectAttempts, _BackoffSteps.length - 1);
+	const Index = Math.min(_reconnectAttempts, _BackoffSteps.length - 1);
 
-	return _BackoffSteps[Idx] ?? 5_000;
+	return _BackoffSteps[Index] ?? 5_000;
 }
 
 function _DrainPending(Reason: string): void {
-	for (const Fn of _pending.values()) Fn(undefined, Reason);
+	for (const MethodName of _pending.values()) MethodName(undefined, Reason);
 
 	_pending.clear();
 }
@@ -52,10 +52,10 @@ function _Connect(): void {
 
 	const { port, secret } = _config;
 
-	const Url = `ws://127.0.0.1:${port}/?secret=${encodeURIComponent(secret)}`;
+	const URLString = `ws://127.0.0.1:${port}/?secret=${encodeURIComponent(secret)}`;
 
 	try {
-		const Ws = new WebSocket(Url, [secret]);
+		const Ws = new WebSocket(URLString, [secret]);
 
 		Ws.onopen = () => {
 			_ws = Ws;
@@ -79,15 +79,15 @@ function _Connect(): void {
 
 				if (Id === undefined || Id === null) return;
 
-				const Fn = _pending.get(Id);
+				const MethodName = _pending.get(Id);
 
-				if (!Fn) return;
+				if (!MethodName) return;
 
 				_pending.delete(Id);
 
 				if (Envelope.error !== undefined)
-					Fn(undefined, String(Envelope.error));
-				else Fn(Envelope.result ?? null);
+					MethodName(undefined, String(Envelope.error));
+				else MethodName(Envelope.result ?? null);
 			} catch {}
 		};
 

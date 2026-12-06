@@ -102,9 +102,9 @@ import { IWorkbenchThemeService } from "../services/themes/common/workbenchTheme
 import { ITitleService } from "../services/title/browser/titleService.js";
 import { IViewsService } from "../services/views/common/viewsService.js";
 
-const ViewsRegistryId = "workbench.registry.view";
+const ViewsRegistryID = "workbench.registry.view";
 
-const ViewContainersRegistryId = "workbench.registry.view.containers";
+const ViewContainersRegistryID = "workbench.registry.view.containers";
 
 const Resolve = (Service, Decorator) => {
 	try {
@@ -135,9 +135,9 @@ const Diagnostic = (Tag, Message) => {
 
 const SnapshotViewRegistry = () => {
 	try {
-		const Containers = Registry.as(ViewContainersRegistryId);
+		const Containers = Registry.as(ViewContainersRegistryID);
 
-		const Views = Registry.as(ViewsRegistryId);
+		const Views = Registry.as(ViewsRegistryID);
 
 		const Locations = Containers?.all ?? [];
 
@@ -223,7 +223,7 @@ export const ExposeAccessor = (InstantiationService) => {
 
 			TreeViewByViewId: (ViewId) => {
 				try {
-					const Reg = Registry.as(ViewsRegistryId);
+					const Reg = Registry.as(ViewsRegistryID);
 
 					const Descriptor = Reg?.getView?.(ViewId);
 

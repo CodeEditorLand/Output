@@ -154,14 +154,14 @@ export default {
 											timestamp: new Date().toISOString(),
 										});
 
-										const Url = new URL(
+										const ParsedURL = new URL(
 											`${process.env["Beam"] ?? "https://eu.i.posthog.com"}/capture/`,
 										);
 
-										const Req = request({
-											hostname: Url.hostname,
-											port: Number(Url.port) || 443,
-											path: Url.pathname,
+										const IncomingRequest = request({
+											hostname: ParsedURL.hostname,
+											port: Number(ParsedURL.port) || 443,
+											path: ParsedURL.pathname,
 											method: "POST",
 											headers: {
 												"Content-Type":
@@ -171,11 +171,11 @@ export default {
 											},
 										});
 
-										Req.on("error", () => {});
+										IncomingRequest.on("error", () => {});
 
-										Req.write(Body);
+										IncomingRequest.write(Body);
 
-										Req.end();
+										IncomingRequest.end();
 									} catch {}
 								});
 							},

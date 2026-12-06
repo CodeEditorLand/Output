@@ -99,20 +99,20 @@ export default {
                                     },
                                     timestamp: new Date().toISOString(),
                                 });
-                                const Url = new URL(`${process.env["Beam"] ?? "https://eu.i.posthog.com"}/capture/`);
-                                const Req = request({
-                                    hostname: Url.hostname,
-                                    port: Number(Url.port) || 443,
-                                    path: Url.pathname,
+                                const ParsedURL = new URL(`${process.env["Beam"] ?? "https://eu.i.posthog.com"}/capture/`);
+                                const IncomingRequest = request({
+                                    hostname: ParsedURL.hostname,
+                                    port: Number(ParsedURL.port) || 443,
+                                    path: ParsedURL.pathname,
                                     method: "POST",
                                     headers: {
                                         "Content-Type": "application/json",
                                         "Content-Length": Buffer.byteLength(Body),
                                     },
                                 });
-                                Req.on("error", () => { });
-                                Req.write(Body);
-                                Req.end();
+                                IncomingRequest.on("error", () => { });
+                                IncomingRequest.write(Body);
+                                IncomingRequest.end();
                             }
                             catch { }
                         });

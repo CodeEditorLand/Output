@@ -59,9 +59,9 @@ export const CopyNodeModules = ({
 
 	Name: "CopyNodeModules",
 
-	Entries: Packages.map((Pkg) => ({
-		From: [join(LocalRoot, Pkg), join(DependencyRoot, Pkg)],
-		To: join(Destination, Pkg),
+	Entries: Packages.map((Package) => ({
+		From: [join(LocalRoot, Package), join(DependencyRoot, Package)],
+		To: join(Destination, Package),
 		Recursive: true,
 		Force: true,
 	})),

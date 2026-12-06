@@ -62,7 +62,7 @@ interface ProcessVersions {
 /**
  * Process CPU usage snapshot
  */
-interface ProcessCpuUsage {
+interface ProcessCPUUsage {
 	user: number;
 
 	system: number;
@@ -342,12 +342,12 @@ function hrtime(time?: [number, number]): [number, number] {
 /**
  * Last CPU usage snapshot for diff calculation
  */
-let lastCpuUsage: ProcessCpuUsage | null = null;
+let lastCpuUsage: ProcessCPUUsage | null = null;
 
 /**
  * Get process CPU usage
  */
-function cpuUsage(previousValue?: ProcessCpuUsage): ProcessCpuUsage {
+function cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
 	// In a browser environment, we can only approximate CPU usage
 	// This is a simplified implementation
 	const user = Math.floor(Math.random() * 10000); // Mock user CPU time
@@ -538,7 +538,7 @@ class ProcessPolyfill {
 	/**
 	 * Get CPU usage
 	 */
-	cpuUsage(previousValue?: ProcessCpuUsage): ProcessCpuUsage {
+	cpuUsage(previousValue?: ProcessCPUUsage): ProcessCPUUsage {
 		return cpuUsage(previousValue);
 	}
 

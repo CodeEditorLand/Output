@@ -48,7 +48,7 @@ import InjectTauriDragRegion from "./Transform/Inject/Tauri/Drag/Region.js";
 import InjectTelemetryConsentOff from "./Transform/Inject/Telemetry/Consent/Off.js";
 import InjectTerminalGPULayerCSS from "./Transform/Inject/Terminal/GPU/Layer/CSS.js";
 import InjectWebViewPolyfills from "./Transform/Inject/Web/View/Polyfills.js";
-import InjectWebviewBlobUrlRewrite from "./Transform/Inject/Webview/Blob/Url/Rewrite.js";
+import InjectWebviewBlobURLRewrite from "./Transform/Inject/Webview/Blob/URL/Rewrite.js";
 import InjectWebviewDebugLogging from "./Transform/Inject/Webview/Debug/Logging.js";
 import InjectWebviewRuntimeDiagnostics from "./Transform/Inject/Webview/Debug/RuntimeDiagnostics.js";
 import InjectWebviewRuntimeDiagnosticsInner from "./Transform/Inject/Webview/Debug/RuntimeDiagnosticsInner.js";
@@ -228,7 +228,7 @@ export { default as PatchTerminalGpuAcceleration } from "./Transform/Patch/Termi
 
 export { default as PatchWebviewIframeServiceWorker } from "./Transform/Patch/Webview/Iframe/Service/Worker.js";
 
-export { default as InjectWebviewBlobUrlRewrite } from "./Transform/Inject/Webview/Blob/Url/Rewrite.js";
+export { default as InjectWebviewBlobURLRewrite } from "./Transform/Inject/Webview/Blob/URL/Rewrite.js";
 
 export {
 	CopyVSOutput,
@@ -687,7 +687,7 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		// and before `RewriteWebviewShellCSP` (CSP `blob:` directive covers
 		// the rewritten URLs). Idempotent via
 		// `__LAND_WEBVIEW_BLOB_URL_REWRITE__` marker.
-		InjectWebviewBlobUrlRewrite,
+		InjectWebviewBlobURLRewrite,
 
 		// Loosen the webview shell's `<meta http-equiv="Content-Security-Policy">`
 		// from a stale sha256 hash on the inline bootstrap script to

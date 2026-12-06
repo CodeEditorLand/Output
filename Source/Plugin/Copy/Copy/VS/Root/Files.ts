@@ -101,11 +101,11 @@ const InlineCandidate = (File: string): string | null => {
 const ResolveOnDevelopment = (Override?: boolean): boolean => {
 	if (typeof Override === "boolean") return Override;
 
-	const Env = process.env["NODE_ENV"];
+	const Environment = process.env["NODE_ENV"];
 
-	if (Env === "production") return false;
+	if (Environment === "production") return false;
 
-	if (Env === "development") return true;
+	if (Environment === "development") return true;
 
 	// `TAURI_ENV_DEBUG=true` is the convention the rest of the Sky
 	// pipeline uses to mark debug-profile tauri runs; honour it here so

@@ -48,13 +48,13 @@ const Plugin: TransformPlugin = {
 			return { Kind: "Unchanged" };
 		}
 
-		const Idx = Source.indexOf(InjectPoint);
+		const Index = Source.indexOf(InjectPoint);
 
-		if (Idx < 0) {
+		if (Index < 0) {
 			return { Kind: "Unchanged" };
 		}
 
-		let Next = Source.slice(0, Idx) + DebugHelper + Source.slice(Idx);
+		let Next = Source.slice(0, Index) + DebugHelper + Source.slice(Index);
 
 		// Patch the workerReady promise chain
 		const SwRegister = "navigator.serviceWorker.register(swPath";
@@ -154,13 +154,13 @@ const Plugin: TransformPlugin = {
 		}
 
 		// Patch inner frame fake.html load
-		const FakeHtml = "newFrame.src = \`./fake.html";
+		const FakeHTML = "newFrame.src = \`./fake.html";
 
-		if (Next.includes(FakeHtml)) {
+		if (Next.includes(FakeHTML)) {
 			const LogFake =
 				"DEBUG_WV('INNER_FRAME_FAKE', 'setting src to fake.html'); newFrame.src = \`./fake.html";
 
-			Next = Next.replace(FakeHtml, LogFake);
+			Next = Next.replace(FakeHTML, LogFake);
 		}
 
 		// Patch onFrameLoaded
@@ -174,13 +174,13 @@ const Plugin: TransformPlugin = {
 		}
 
 		// Patch the contentDocument.write
-		const WriteHtml = "contentDocument.write(newDocument);";
+		const WriteHTML = "contentDocument.write(newDocument);";
 
-		if (Next.includes(WriteHtml)) {
+		if (Next.includes(WriteHTML)) {
 			const LogWrite =
 				"DEBUG_WV('INNER_WRITE', { htmlLen: newDocument.length }); contentDocument.write(newDocument);";
 
-			Next = Next.replace(WriteHtml, LogWrite);
+			Next = Next.replace(WriteHTML, LogWrite);
 		}
 
 		// Patch the CSP rewrite to add a font-src wildcard fallback.
@@ -208,7 +208,7 @@ const Plugin: TransformPlugin = {
 		const AllowScriptsCheck = "if (options.allowScripts) {";
 
 		if (Next.includes(AllowScriptsCheck)) {
-			const AlwaysInjectApi =
+			const AlwaysInjectAPI =
 				"/* Land forced API injection */ DEBUG_WV('ALLOW_SCRIPTS', { allowScripts: options.allowScripts, hasState: !!data.state }); " +
 				"const defaultScript = newDocument.createElement('script'); " +
 				"defaultScript.id = '_vscodeApiScript'; " +
@@ -216,7 +216,7 @@ const Plugin: TransformPlugin = {
 				"try { newDocument.head.prepend(defaultScript); } catch(_e) {} " +
 				"if (options.allowScripts) {";
 
-			Next = Next.replace(AllowScriptsCheck, AlwaysInjectApi);
+			Next = Next.replace(AllowScriptsCheck, AlwaysInjectAPI);
 		}
 
 		return Next === Source

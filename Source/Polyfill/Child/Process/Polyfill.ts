@@ -943,7 +943,6 @@ export function installChildProcessPolyfill(): void {
 
 	// Extend require shim
 	if (typeof (window as any).require === "function") {
-		// biome-ignore lint/complexity/noExplicitAny: Required for require shim
 		const existingRequire = (window as any).require;
 
 		(window as any).require = (id: string) => {

@@ -254,6 +254,16 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 						}
 					},
 				},
+
+				// Rest compiles the TypeScript tree once per project root and
+				// serves every module from that tree, instead of esbuild
+				// compiling each file through its own loader. `Compiler=Rest`
+				// enables it - the build sets that by default - and a Rest
+				// failure fails the build rather than silently falling back to
+				// a compiler the artifact was not built with.
+				...((Rest) => (Rest === null ? [] : [Rest]))(
+					(await import("../Rest/Plugin.js")).createRestPluginIfEnabled(),
+				),
 			],
 		},
 	);

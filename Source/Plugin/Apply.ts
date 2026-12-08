@@ -185,7 +185,6 @@ const RunTransforms = async (
 			let Current = Source;
 
 			for (const Plugin of Applicable) {
-
 				const Result = await Plugin.Transform({
 					Path: File,
 					Source: Current,

@@ -23,7 +23,7 @@
 		"prepublishOnly": "sh Source/prepublishOnly.sh"
 	},
 	"dependencies": {
-		"@codeeditorland/rest": "workspace:*"
+		"@codeeditorland/rest": "0.0.1"
 	},
 	"devDependencies": {
 		"@playform/build": "0.3.6",

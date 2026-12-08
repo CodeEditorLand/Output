@@ -6,6 +6,7 @@
  * none matched) so the caller can emit telemetry / warnings.
  */
 
+import { constants } from "node:fs";
 import { copyFile, cp, mkdir, stat, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
@@ -129,6 +130,13 @@ export const CopyFirstAvailable = async (
 					recursive: true,
 					force: Candidate.Force ?? true,
 					filter: NeedsCopy,
+					// Clone blocks instead of duplicating them (APFS copy-on-write
+					// on macOS). The same VS Code tree is realized four times -
+					// Output, Sky, Mountain's debug dir, the app bundle - and a
+					// clone makes the extra realizations cost references rather
+					// than bytes, while diverging on first write so a consumer
+					// that transforms its tree still cannot corrupt the source.
+					mode: constants.COPYFILE_FICLONE,
 				});
 			} else {
 				await copyFile(Candidate.From, Candidate.To);

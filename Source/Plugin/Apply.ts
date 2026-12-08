@@ -166,6 +166,14 @@ const RunTransforms = async (
 		}
 
 		for await (const File of WalkFiles(Root.Path)) {
+			// Selection precedes I/O: a module no active transformation can match is
+			// never opened.
+			const Applicable = Active.filter((Plugin) =>
+				Plugin.Match({ Path: File, Role: Root.Role }),
+			);
+
+			if (Applicable.length === 0) continue;
+
 			let Source: string;
 
 			try {
@@ -176,8 +184,7 @@ const RunTransforms = async (
 
 			let Current = Source;
 
-			for (const Plugin of Active) {
-				if (!Plugin.Match({ Path: File, Role: Root.Role })) continue;
+			for (const Plugin of Applicable) {
 
 				const Result = await Plugin.Transform({
 					Path: File,

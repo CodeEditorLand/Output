@@ -50,23 +50,37 @@ const REST_BINARY_PATH =
 		const Candidates = [
 			join(
 				__dirname,
+
 				"..",
+
 				"..",
+
 				"..",
+
 				"Rest",
+
 				"Target",
+
 				"debug",
+
 				"Rest",
 			),
 
 			join(
 				__dirname,
+
 				"..",
+
 				"..",
+
 				"..",
+
 				"Rest",
+
 				"Target",
+
 				"release",
+
 				"Rest",
 			),
 
@@ -217,6 +231,7 @@ export default function RestPlugin(): Plugin {
 			if (REST_VERBOSE) {
 				console.log(
 					"[Rest] Plugin activated - Binary path:",
+
 					REST_BINARY_PATH,
 				);
 			}

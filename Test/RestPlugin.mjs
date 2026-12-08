@@ -33,9 +33,8 @@ process.env["REST_BINARY_PATH"] = Binary;
 
 // The module reads `Compiler` at load time, so it is imported after the
 // environment is set rather than at the top of the file.
-const { createRestPluginIfEnabled } = await import(
-	"../Source/ESBuild/Rest/Plugin.ts"
-);
+const { createRestPluginIfEnabled } =
+	await import("../Source/ESBuild/Rest/Plugin.ts");
 
 /** A project with a tsconfig and one module. */
 function Project() {
@@ -100,7 +99,12 @@ const { Handlers, Build } = Fake();
 
 Plugin.setup(Build);
 
-if (!Assert(typeof Handlers.Load === "function", "an onLoad handler is registered")) {
+if (
+	!Assert(
+		typeof Handlers.Load === "function",
+		"an onLoad handler is registered",
+	)
+) {
 	process.exit(1);
 }
 
@@ -131,12 +135,16 @@ Assert(Outside === null, "a file outside any project is left to esbuild");
 // 3. A missing module must throw rather than fall back.
 process.env["Compiler"] = "Rest";
 
-const Missing = await Handlers
-	.Load({ path: join(Root, "src", "does-not-exist.ts") })
+const Missing = await Handlers.Load({
+	path: join(Root, "src", "does-not-exist.ts"),
+})
 	.then(() => null)
 	.catch((Error) => Error);
 
-Assert(Missing !== null, "a file Rest did not emit is an error, not a fallback");
+Assert(
+	Missing !== null,
+	"a file Rest did not emit is an error, not a fallback",
+);
 
 if (process.exitCode === undefined) {
 	console.log("ok: plugin harness passed");

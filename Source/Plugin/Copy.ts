@@ -44,6 +44,37 @@ const Exists = async (Path: string): Promise<boolean> => {
 	}
 };
 
+/**
+ * Whether a destination needs the copy: different size, older, or absent.
+ * Directories always need it so the walk descends into them. This is
+ * `rsync --quick` semantics, not `--update` - sound for a tree whose mtimes
+ * move forward when it is regenerated, and deliberately not a claim that
+ * timestamp comparison is sufficient after a rollback. Content-addressed
+ * realization replaces it when the artifact graph owns the decision.
+ *
+ * It is shaped as `fs.cp`'s `filter` predicate (true means copy) so a
+ * consumer copying a tree outside the plugin path - Sky's built-in extension
+ * step - passes it directly instead of keeping a second copy of the rule.
+ */
+export const NeedsCopy = async (
+	Source: string,
+
+	Destination: string,
+): Promise<boolean> => {
+	const SourceStat = await stat(Source);
+
+	if (SourceStat.isDirectory()) return true;
+
+	const DestinationStat = await stat(Destination).catch(() => null);
+
+	if (DestinationStat === null) return true;
+
+	return (
+		DestinationStat.size !== SourceStat.size ||
+		DestinationStat.mtimeMs < SourceStat.mtimeMs
+	);
+};
+
 export const CopyFirstAvailable = async (
 	Candidates: ReadonlyArray<CopyCandidate>,
 ): Promise<CopyOutcome> => {
@@ -97,22 +128,7 @@ export const CopyFirstAvailable = async (
 				await cp(Candidate.From, Candidate.To, {
 					recursive: true,
 					force: Candidate.Force ?? true,
-					filter: async (Source, Destination) => {
-						const SourceStat = await stat(Source);
-
-						if (SourceStat.isDirectory()) return true;
-
-						const DestinationStat = await stat(Destination).catch(
-							() => null,
-						);
-
-						if (DestinationStat === null) return true;
-
-						return (
-							DestinationStat.size !== SourceStat.size ||
-							DestinationStat.mtimeMs < SourceStat.mtimeMs
-						);
-					},
+					filter: NeedsCopy,
 				});
 			} else {
 				await copyFile(Candidate.From, Candidate.To);

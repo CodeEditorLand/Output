@@ -604,25 +604,68 @@ const Plugin: TransformPlugin = {
 
 		// Find where the leading comment/import preamble ends (first
 		// non-import, non-comment, non-blank line).
+		//
+		// A multi-line import continues onto lines that do NOT start with
+		// `import`:
+		//
+		//     import {
+		//         A,
+		//     } from "./x.js";
+		//
+		// Treating those continuation lines as "not preamble" stopped this
+		// scan inside the import, and the hoisted declarations were then
+		// inserted into the import block:
+		//
+		//     import {
+		//     function computeMergeability(pr, reviews) { ... }
+		//
+		// That is invalid syntax. JavaScriptCore rejects it outright with
+		// "Cannot use keyword as imported binding name", so a single
+		// corrupted file took the entire workbench barrel down, while V8
+		// tolerated it and every asset still served 200. Track the open
+		// statement instead of matching line prefixes.
 		let HoistInsertAt = 0;
+
+		let InsideImport = false;
 
 		for (let n = 0; n < Lines.length; n++) {
 			const Trimmed = Lines[n]!.trim();
+
+			if (InsideImport) {
+				HoistInsertAt = n + 1;
+
+				if (Trimmed.includes(";")) InsideImport = false;
+
+				continue;
+			}
 
 			if (
 				Trimmed === "" ||
 				Trimmed.startsWith("//") ||
 				Trimmed.startsWith("/*") ||
-				Trimmed.startsWith("*") ||
+				Trimmed.startsWith("*")
+			) {
+				HoistInsertAt = n + 1;
+
+				continue;
+			}
+
+			if (
 				Trimmed.startsWith("import ") ||
 				Trimmed.startsWith("import{") ||
 				Trimmed.startsWith("import*") ||
 				Trimmed.startsWith("import(")
 			) {
 				HoistInsertAt = n + 1;
-			} else {
-				break;
+
+				// An import statement not terminated on its own line runs
+				// on until the `;` that ends it.
+				InsideImport = !Trimmed.includes(";");
+
+				continue;
 			}
+
+			break;
 		}
 
 		// Order matters: helper vars (especially `var __name = ...`)

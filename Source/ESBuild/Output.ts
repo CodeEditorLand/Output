@@ -18,6 +18,7 @@ if (process.env["Compiler"]?.toLowerCase() === "rest") {
 		// build selected.
 		console.warn(
 			"[Output] Rest plugin unavailable - falling back to esbuild TS loader:",
+
 			Error,
 		);
 	}

@@ -262,7 +262,9 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 				// failure fails the build rather than silently falling back to
 				// a compiler the artifact was not built with.
 				...((Rest) => (Rest === null ? [] : [Rest]))(
-					(await import("../Rest/Plugin.js")).createRestPluginIfEnabled(),
+					(
+						await import("../Rest/Plugin.js")
+					).createRestPluginIfEnabled(),
 				),
 			],
 		},

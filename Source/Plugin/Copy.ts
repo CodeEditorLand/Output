@@ -86,9 +86,33 @@ export const CopyFirstAvailable = async (
 			await mkdir(dirname(Candidate.To), { recursive: true });
 
 			if (Candidate.Recursive) {
+				// `fs.cp` has no "update" mode, so an unconditional recursive
+				// copy re-writes every file on every build. For the VS Code
+				// tree that is ~18,000 files, and on this volume it runs at
+				// roughly 100 files/s - minutes per build, plus an FSEvents
+				// storm. The filter keeps the copy incremental: a destination
+				// that already matches the source by size and mtime is left
+				// alone, a changed or missing one is copied as before.
+				// Directories always pass so the walk continues into them.
 				await cp(Candidate.From, Candidate.To, {
 					recursive: true,
 					force: Candidate.Force ?? true,
+					filter: async (Source, Destination) => {
+						const SourceStat = await stat(Source);
+
+						if (SourceStat.isDirectory()) return true;
+
+						const DestinationStat = await stat(Destination).catch(
+							() => null,
+						);
+
+						if (DestinationStat === null) return true;
+
+						return (
+							DestinationStat.size !== SourceStat.size ||
+							DestinationStat.mtimeMs < SourceStat.mtimeMs
+						);
+					},
 				});
 			} else {
 				await copyFile(Candidate.From, Candidate.To);

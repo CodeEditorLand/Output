@@ -119,14 +119,29 @@ const ServiceCopies: ReadonlyArray<{
 		Why: "ReplaceSearchService reduces both electron-browser/ and browser/ variants of searchService.js to one-line re-exports pointing at this `common/` sibling so the Mountain-IPC-backed RemoteSearchService is a single source of truth.",
 	},
 
-	// The Null telemetry, update and extension-gallery services are deliberately
-	// NOT copied. Their companion transforms (ReplaceTelemetryService,
-	// ReplaceUpdateService, ReplaceExtensionGalleryService) are exported from
-	// Plugin/Index.ts but never placed in `Pipeline` below or in Sky's pipeline,
-	// so no upstream module is ever rewritten to import these siblings. Copying
-	// them materialized three files per build that nothing referenced, which
-	// Sky's recursive copy then carried into the package.
-	// Re-add an entry only together with the transform that injects its import.
+	{
+		From: "Configuration/Service/CEL/Null/Telemetry/Service.js",
+
+		To: "Target/Microsoft/VSCode/vs/platform/telemetry/common/CELNullTelemetryService.js",
+
+		Why: "ReplaceTelemetryService reduces telemetryService.js to a one-line re-export pointing at this no-op sibling. Telemetry is neutralised in three layers (consent off + service no-op + appender absent); this is the second layer.",
+	},
+
+	{
+		From: "Configuration/Service/CEL/Null/Update/Service.js",
+
+		To: "Target/Microsoft/VSCode/vs/platform/update/common/CELNullUpdateService.js",
+
+		Why: "ReplaceUpdateService reduces both abstractUpdateService.js and updateService.js to one-line re-exports pointing at this never-update stub. Auto-update goes through Air's signed-binary path, not update.code.visualstudio.com.",
+	},
+
+	{
+		From: "Configuration/Service/CEL/Null/Extension/Gallery/Service.js",
+
+		To: "Target/Microsoft/VSCode/vs/platform/extensionManagement/common/CELNullExtensionGalleryService.js",
+
+		Why: "ReplaceExtensionGalleryService reduces extensionGalleryService.js to one-line re-export pointing at this no-op stub. User extensions are sideloaded from ~/.fiddee/extensions/ - no marketplace traffic.",
+	},
 ];
 
 for (const Entry of ServiceCopies) {

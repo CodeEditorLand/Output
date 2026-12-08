@@ -65,6 +65,14 @@ export const CopyNodeModules = ({
 		Recursive: true,
 		Force: true,
 	})),
+
+	// Every package listed here is required by the workbench at runtime. The
+	// `From` candidate list resolves to whichever directory happens to exist,
+	// which is the existence-based selection D79 forbids - the real fix is a
+	// resolved package identity from the lockfile. Until then, a package that
+	// resolves nowhere must fail the build rather than ship a workbench whose
+	// terminal, syntax highlighting or language detection is silently absent.
+	Required: true,
 });
 
 export default CopyNodeModules;

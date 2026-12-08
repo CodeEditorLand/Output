@@ -34,7 +34,8 @@ const Contract: Substitution = {
 
 	OriginalModule: "vs/platform/ipc/electron-browser/mainProcessService.js",
 
-	ProviderModule: "vs/platform/ipc/electron-browser/TauriMainProcessService.js",
+	ProviderModule:
+		"vs/platform/ipc/electron-browser/TauriMainProcessService.js",
 
 	Exports: [
 		{

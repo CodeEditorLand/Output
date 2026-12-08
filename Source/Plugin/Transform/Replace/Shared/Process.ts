@@ -41,7 +41,8 @@ const Contract: Substitution = {
 	OriginalModule:
 		"vs/workbench/services/sharedProcess/electron-browser/sharedProcessService.js",
 
-	ProviderModule: "vs/platform/ipc/electron-browser/CELSharedProcessService.js",
+	ProviderModule:
+		"vs/platform/ipc/electron-browser/CELSharedProcessService.js",
 
 	Exports: [
 		{

@@ -30,6 +30,7 @@ const Segments = (Module: string): string[] =>
  */
 export const Specifier = (
 	OriginalModule: string,
+
 	ProviderModule: string,
 ): string | null => {
 	const From = Segments(OriginalModule).slice(0, -1);

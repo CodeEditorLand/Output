@@ -23,7 +23,8 @@ export const ElectronIPC: Substitution = {
 
 	OriginalModule: "vs/platform/ipc/electron-browser/mainProcessService.js",
 
-	ProviderModule: "vs/platform/ipc/electron-browser/TauriMainProcessService.js",
+	ProviderModule:
+		"vs/platform/ipc/electron-browser/TauriMainProcessService.js",
 
 	Exports: [
 		{
@@ -46,7 +47,8 @@ export const SharedProcess: Substitution = {
 	OriginalModule:
 		"vs/workbench/services/sharedProcess/electron-browser/sharedProcessService.js",
 
-	ProviderModule: "vs/platform/ipc/electron-browser/CELSharedProcessService.js",
+	ProviderModule:
+		"vs/platform/ipc/electron-browser/CELSharedProcessService.js",
 
 	Exports: [
 		{

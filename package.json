@@ -22,8 +22,8 @@
 		"Run": "sh Source/Run.sh",
 		"prepublishOnly": "sh Source/prepublishOnly.sh"
 	},
-	"optionalDependencies": {
-		"@codeeditorland/rest": "0.0.1"
+	"dependencies": {
+		"@codeeditorland/rest": "workspace:*"
 	},
 	"devDependencies": {
 		"@playform/build": "0.3.6",

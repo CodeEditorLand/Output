@@ -237,12 +237,14 @@ const ApplyPlugins = async ({
 
 	for (const Plugin of Plugins) {
 		if (Plugin.Kind === "Copy") {
+			const Started = Date.now();
+
 			Log?.(`[${Plugin.Name}] starting`);
 
 			const Result = await RunCopy(Plugin, Log);
 
 			Log?.(
-				`[${Plugin.Name}] copied=${Result.Copied} skipped=${Result.Skipped}`,
+				`[${Plugin.Name}] copied=${Result.Copied} skipped=${Result.Skipped} in ${Date.now() - Started}ms`,
 			);
 
 			CopyResults.push(Result);
@@ -251,7 +253,17 @@ const ApplyPlugins = async ({
 		}
 	}
 
+	// One line for the whole transform phase: it is a single file-major pass
+	// (read each file once, run every applicable plugin), so per-plugin
+	// timings would not mean what they look like. This is the number that
+	// says whether the phase is the build's cost.
+	const TransformStarted = Date.now();
+
 	const TransformResults = await RunTransforms(Roots, Transforms);
+
+	Log?.(
+		`[Transforms] ${Transforms.length} plugin(s) over ${Roots.length} root(s) in ${Date.now() - TransformStarted}ms`,
+	);
 
 	for (const Result of TransformResults) {
 		Log?.(

@@ -52,14 +52,15 @@ const InertBody =
 //      users to its own issue tracker via product.json.
 //   C. Microsoft account / Settings Sync - Land has no MS account
 //      backend. The contribution wires up the gear-icon sign-in.
-//   D. Welcome / GettingStarted contribution - skips the first-run
-//      walkthrough page so the editor opens straight to the workspace.
-//      (The walkthrough viewlet is still installable on demand from
-//      the command palette via `welcome.showAllWalkthroughs`.)
-//   E. Process explorer - electron-shell window with a live PID list.
+//   D. Process explorer - electron-shell window with a live PID list.
 //      No matching Mountain side; previously rendered an empty pane.
-//   F. Experiments - A/B test sampling against an MS endpoint Land
-//      doesn't talk to.
+//
+// The Welcome/GettingStarted contribution is deliberately NOT in the list:
+// it registers the `walkthrough.*` commands and the view containers the Help
+// menu references, so stubbing the whole module removed them. That is the
+// general hazard of whole-module disabling - a contribution module is not
+// owned by one capability - and the safe form is a per-registration overlay,
+// not an inert body.
 const DisablePathSegments: string[] = [
 	// A. Auto-update
 	"workbench/contrib/update/browser/update.contribution.js",

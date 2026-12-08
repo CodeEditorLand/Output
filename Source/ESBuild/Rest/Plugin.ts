@@ -48,20 +48,45 @@ const REST_BINARY_PATH =
 	process.env["REST_BINARY_PATH"] ||
 	(() => {
 		const Candidates = [
-			join(__dirname, "..", "..", "..", "Rest", "Target", "debug", "Rest"),
-
-			join(__dirname, "..", "..", "..", "Rest", "Target", "release", "Rest"),
-
-			join(__dirname, "..", "..", "..", "Rest", "bin", "Rest"),
+			join(
+				__dirname,
+				"..",
+				"..",
+				"..",
+				"Rest",
+				"Target",
+				"debug",
+				"Rest",
+			),
 
 			join(
 				__dirname,
 				"..",
 				"..",
+				"..",
+				"Rest",
+				"Target",
+				"release",
+				"Rest",
+			),
+
+			join(__dirname, "..", "..", "..", "Rest", "bin", "Rest"),
+
+			join(
+				__dirname,
+
+				"..",
+
+				"..",
+
 				"node_modules",
+
 				"@codeeditorland",
+
 				"rest",
+
 				"bin",
+
 				"rest",
 			),
 
@@ -127,9 +152,11 @@ function Compile(Root: string): Compiled {
 		"compile",
 
 		"--input",
+
 		Root,
 
 		"--output",
+
 		Directory,
 
 		// The whole tree in one invocation, compiled concurrently.
@@ -188,14 +215,20 @@ export default function RestPlugin(): Plugin {
 			}
 
 			if (REST_VERBOSE) {
-				console.log("[Rest] Plugin activated - Binary path:", REST_BINARY_PATH);
+				console.log(
+					"[Rest] Plugin activated - Binary path:",
+					REST_BINARY_PATH,
+				);
 			}
 
 			Build.onEnd(() => {
 				// The compiled trees are scratch: a rebuild recreates them.
 				for (const Each of Compiled.values()) {
 					try {
-						rmSync(Each.Directory, { recursive: true, force: true });
+						rmSync(Each.Directory, {
+							recursive: true,
+							force: true,
+						});
 					} catch {
 						// A directory that will not remove is not a build failure.
 					}
@@ -231,6 +264,7 @@ export default function RestPlugin(): Plugin {
 
 					const Emitted = join(
 						Each.Directory,
+
 						Relative.replace(/\.tsx?$/, ".js"),
 					);
 

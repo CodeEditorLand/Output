@@ -58,11 +58,28 @@ esac
 Build "Source/**/*.{ts,json}" \
 	--ESBuild Source/ESBuild/Output.ts
 
-Build "../../Dependency/Microsoft/Dependency/Editor/$Build/**/*.{css,fish,html,js,json,jsx,cjs,mjs,md,mp3,png,ps1,psm1,scm,scpt,sh,svg,ts,tsx,ttf,zsh}" \
-	--ESBuild Configuration/ESBuild/"$Dependency".js
+# esbuild has no cross-process incremental mode: the upstream compile below
+# rewrites all ~18,000 files into Target on every run, and the transform pass
+# that follows rewrites them again. Skip BOTH when the stamp written after the
+# last successful pair is newer than every upstream file - the tree is already
+# the transformed result, and re-running the transforms over an already
+# transformed tree is not a state this build has ever produced. Delete
+# Target/.upstream-stamp (or Target) to force a full recompile.
+UPSTREAM="../../Dependency/Microsoft/Dependency/Editor/$Build"
+STAMP="Target/.upstream-stamp"
 
-# Apply transform plugins to Output's own Target so every consumer
-# (Sky's /Static/Application copy AND Sky's bundled Vite walk) sees
-# pre-shimmed VS Code files. Compiled `Configuration/Apply/Pipeline.js`
-# is emitted by the first Build step above (Source/**/*.ts pass).
-node Configuration/Apply/Pipeline.js
+if [ -f "$STAMP" ] && [ -d Target ] &&
+	[ -z "$(find "$UPSTREAM" -type f -newer "$STAMP" -print -quit 2>/dev/null)" ]; then
+	printf '[Output] upstream unchanged since the last build; reusing Target\n'
+else
+	Build "../../Dependency/Microsoft/Dependency/Editor/$Build/**/*.{css,fish,html,js,json,jsx,cjs,mjs,md,mp3,png,ps1,psm1,scm,scpt,sh,svg,ts,tsx,ttf,zsh}" \
+		--ESBuild Configuration/ESBuild/"$Dependency".js
+
+	# Apply transform plugins to Output's own Target so every consumer
+	# (Sky's /Static/Application copy AND Sky's bundled Vite walk) sees
+	# pre-shimmed VS Code files. Compiled `Configuration/Apply/Pipeline.js`
+	# is emitted by the first Build step above (Source/**/*.ts pass).
+	node Configuration/Apply/Pipeline.js
+
+	touch "$STAMP"
+fi

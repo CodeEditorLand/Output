@@ -17,6 +17,11 @@ import type {
 } from "@codeeditorland/output/Target/Microsoft/VSCode/vs/base/parts/ipc/common/ipc.js";
 
 import * as MistWS from "./MistWebSocketTransport.js";
+import {
+	FileStat,
+	LocalFileSystemChannel,
+	LocalFileSystemRoute,
+} from "../../../Generated/IPCStat.js";
 
 // Inline trace - performance.mark() collected by build-baked OTELBridge.
 const _Trace = (Tag: string, Message: string): void => {
@@ -58,7 +63,7 @@ const _DevLogForward = (Tag: string, Message: string): void => {
 // ============================================================================
 
 const ChannelRouteMap: Record<string, string> = {
-	localFilesystem: "file",
+	...LocalFileSystemRoute,
 
 	storage: "storage",
 
@@ -255,10 +260,10 @@ const ChannelEventBridge: Record<
 	},
 };
 
-const FileSystemChannels = new Set(["localFilesystem"]);
+const FileSystemChannels = new Set([LocalFileSystemChannel]);
 
 const FileSystemThrowCommands = new Set([
-	"stat",
+	FileStat.Command,
 
 	"readFile",
 

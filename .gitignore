@@ -24,3 +24,6 @@ Thumbs.db
 
 # TypeScript incremental build cache
 tsconfig.tsbuildinfo
+
+# Generated protocol projections (written by Maintain)
+Source/**/Generated/

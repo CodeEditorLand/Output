@@ -10,9 +10,15 @@ if (process.env["Compiler"]?.toLowerCase() === "rest") {
 		const { createRestPluginIfEnabled } = await import("./Rest/Plugin.js");
 
 		RestPlugin = createRestPluginIfEnabled();
-	} catch {
+	} catch (Error) {
+		// The previous message claimed the file was missing without checking:
+		// any failure in the import - a stale compiled module, a syntax error,
+		// a bad specifier - produced the same guess. Report the cause, because
+		// a fallback here means the artifact was not built by the compiler the
+		// build selected.
 		console.warn(
-			"[Output] RestPlugin.js not found - falling back to esbuild TS loader",
+			"[Output] Rest plugin unavailable - falling back to esbuild TS loader:",
+			Error,
 		);
 	}
 }

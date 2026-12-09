@@ -1,13 +1,13 @@
 /**
  * Side-copy for Step 7: place the compiled `TauriMainProcessService.js`
- * next to `mainProcessService.js` so the re-export the transform writes can
- * resolve `./TauriMainProcessService.js`.
+ * next to `mainProcessService.js` so the substitution can resolve
+ * `./TauriMainProcessService.js`.
  *
  * Primary source is Output's published `Configuration/Service/`; the Wind
  * tier is a fallback so the pipeline still assembles during early cascades
- * where Output hasn't been rebuilt yet. The transform plugin
- * `ReplaceElectronIPCService` writes the re-export body; this copy plugin
- * supplies the file it refers to.
+ * where Output hasn't been rebuilt yet. `Rest::Substitute::Contract::
+ * ElectronIPCMainProcessService` names this file as the provider; this copy
+ * plugin puts it on disk.
  */
 
 import type { CopyPlugin } from "../../../../../Type.js";

@@ -197,24 +197,22 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 					// profile; the runtime, non-bundled path 404s on
 					// the same imports.
 					//
-					// Behaviour stripping happens through the
-					// `Source/Plugin/Transform/Replace*` plugins
-					// (`ReplaceElectronIPCService`, `ReplaceSearchService`,
-					// `ReplaceSharedProcess`, `DisableUnusedServices`,
-					// ...). Those rewrite the file BODIES to no-op
-					// shims so the IMPORT continues to resolve while
-					// the runtime effect is neutralised. Vite/Rollup
-					// tree-shakes any reachable-but-unused exports
-					// from the final bundled chunk; the unbundled
-					// runtime path serves the no-op'd files from
-					// `Static/Application/`.
+					// Behaviour stripping happens through Rest's
+					// `Substitute::Contract` (six service contracts)
+					// and `Disable` (`DisableUnusedServices`), which
+					// replace the file BODIES with no-op shims so the
+					// IMPORT continues to resolve while the runtime
+					// effect is neutralised. Vite/Rollup tree-shakes any
+					// reachable-but-unused exports from the final
+					// bundled chunk; the unbundled runtime path serves
+					// the no-op'd files from `Static/Application/`.
 					//
 					// Re-enable a list ONLY if you also add the
-					// matching `Replace*` transform AND patch every
-					// consumer that statically imports a path inside
-					// it. The previous "exclude + tree-shake"
-					// shortcut is incompatible with the bundled-
-					// workbench static-import chain.
+					// matching contract or disable selection in Rest
+					// AND patch every consumer that statically imports
+					// a path inside it. The previous "exclude +
+					// tree-shake" shortcut is incompatible with the
+					// bundled-workbench static-import chain.
 					//
 					// ...(await import("../Exclude/Telemetry.js"))
 					//     .default(Prefix),

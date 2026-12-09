@@ -26,12 +26,7 @@ import {
 	SupplementFromDependency as SupplementFromDependencyFactory,
 	type SupplementFromDependencyInput,
 } from "./Copy/Supplement/From/Dependency.js";
-import CatchOutputFolderRejection from "./Transform/Catch/Output/Folder/Rejection.js";
-import DisableUnusedServices from "./Transform/Disable/Unused/Services.js";
 import ExposeWorkbenchAccessor from "./Transform/Expose/Workbench/Accessor.js";
-import ExtensionScannerIPC from "./Transform/Extension/Scanner/IPC.js";
-import ForceTextAreaInput from "./Transform/Force/Text/Area/Input.js";
-// HoistFunctionDeclarations re-exported below
 import InjectConfigurationOverlay from "./Transform/Inject/Configuration/Overlay.js";
 import InjectDisableLazyPaint from "./Transform/Inject/Disable/Lazy/Paint.js";
 import InjectEagerExtensionActivation from "./Transform/Inject/Eager/Extension/Activation.js";
@@ -55,29 +50,14 @@ import InjectWebviewRuntimeDiagnosticsInner from "./Transform/Inject/Webview/Deb
 import InjectWorkbenchInteractivityCSS from "./Transform/Inject/Workbench/Interactivity/CSS.js";
 import InjectWorkbenchPaintPrime from "./Transform/Inject/Workbench/Paint/Prime.js";
 import InjectWorkerBootstrapShim from "./Transform/Inject/Worker/Bootstrap/Shim.js";
-import InlineCSSImport from "./Transform/Inline/CSS/Import.js";
 import InstrumentVscodeGit from "./Transform/Instrument/Vscode/Git.js";
 import PatchLocalTerminalBackend from "./Transform/Patch/Local/Terminal/Backend.js";
 // PatchTerminalGpuAcceleration re-exported below
 import PatchWebviewIframeServiceWorker from "./Transform/Patch/Webview/Iframe/Service/Worker.js";
-import ReplaceElectronIPCService from "./Transform/Replace/Electron/IPC/Service.js";
-import ReplaceExtensionGalleryService from "./Transform/Replace/Extension/Gallery/Service.js";
 import ReplaceProductIdentity from "./Transform/Replace/Product/Identity.js";
-import ReplaceSearchService from "./Transform/Replace/Search/Service.js";
-import ReplaceSharedProcess from "./Transform/Replace/Shared/Process.js";
-import ReplaceTelemetryService from "./Transform/Replace/Telemetry/Service.js";
-import ReplaceUpdateService from "./Transform/Replace/Update/Service.js";
-import RewriteIconsStyleSheetURLs from "./Transform/Rewrite/Icons/Style/Sheet/URLs.js";
 import RewriteNestedWorkerBootstrap from "./Transform/Rewrite/Nested/Worker/Bootstrap.js";
-import RewriteNodeModulesPath from "./Transform/Rewrite/Node/Modules/Path.js";
 import RewritePerfBaselineWorker from "./Transform/Rewrite/Perf/Baseline/Worker.js";
-// RewriteStaticBlockSelfRef re-exported below
 import RewriteWebviewShellCSP from "./Transform/Rewrite/Webview/Shell/CSP.js";
-import RewriteWorkbenchBaseURL from "./Transform/Rewrite/Workbench/Base/URL.js";
-import RewriteWorkerURLs from "./Transform/Rewrite/Worker/URLs.js";
-import StaticToDynamicImport from "./Transform/Static/To/Dynamic/Import.js";
-import StripCSSImport from "./Transform/Strip/CSS/Import.js";
-import StripDanglingSourceMap from "./Transform/Strip/Dangling/Source/Map.js";
 import StripWebviewIframeSandbox from "./Transform/Strip/Webview/Iframe/Sandbox.js";
 import type { Plugin } from "./Type.js";
 
@@ -98,30 +78,46 @@ import type { Plugin } from "./Type.js";
  *   5. CopyNodeModules          (Step 11)
  *   6. StubUnpublishedAddons    (Step 12)
  *   -- transforms run after every copy settles --
- *   7. StripCSSImport / InlineCSSImport (Step 4 - profile-gated:
- *      `release-*` inlines CSS bytes, others delegate to Worker SW)
- *   8. InjectNameShim           (Step 6)
- *   9. ReplaceElectronIPCService(Step 7)
- *  10. ReplaceSharedProcess     (Step 7b)
- *  11. StaticToDynamicImport    (Step 10)
- *  12. StripDanglingSourceMap   (Step 11b)
- *  13. ExtensionScannerIPC      (Step 14)
- *  14. CatchOutputFolderRejection (Step 15)
- *  15. StripWebviewIframeSandbox (Step 16 - WKWebView custom-protocol fix)
- *  16. ExposeWorkbenchAccessor (Step 17 - globalThis.__CEL_SERVICES__ +
+ *   7. InjectNameShim           (Step 6)
+ *   8. StripWebviewIframeSandbox (Step 16 - WKWebView custom-protocol fix)
+ *   9. ExposeWorkbenchAccessor  (Step 17 - globalThis.__CEL_SERVICES__ +
  *      __CEL_WORKBENCH__ + __CEL_INSTANTIATION_SERVICE__ + the
  *      `cel:workbench-ready` DOM event consumed by SkyBridge)
  *
- * CopyNodeModules → StripDanglingSourceMap is a logically-paired duo
- * (copy freshly shipped JS; strip any now-dangling sourcemap comments),
- * but **the pair is expressed via role-scoped transforms, not
- * `CopyPlugin.AfterCopy`**. StripDanglingSourceMap's `Match` is scoped
- * to `Role === "app"` and CopyNodeModules writes into the app root, so
- * the transform pass naturally covers every file the copy emits. The
- * `AfterCopy` hook on `CopyPlugin` is intentionally unused here -
- * leaving it plumbed means a future sibling (e.g. a copy that produces
- * files outside the app root and still needs strip) can opt in without
- * a runner change.
+ * ## Moved to Rest
+ *
+ * Twenty transforms used to be applied here and now have a Rust mechanism in
+ * `Element/Rest`; their TypeScript was deleted rather than kept as a second
+ * implementation. Rest owns the behaviour from here:
+ *
+ *   Replace/{Electron/IPC,Shared/Process,Telemetry,Update,Extension/Gallery,
+ *   Search}/Service.ts           -> Rest::Substitute::Contract
+ *   Extension/Scanner/IPC.ts     -> Rest::Substitute::Contract
+ *   Disable/Unused/Services.ts   -> Rest::Disable
+ *   Force/Text/Area/Input.ts     -> Rest::Configure
+ *   Hoist/Function/Declarations.ts -> Rest::Hoist
+ *   Inline/CSS/Import.ts         -> Rest::Strip::CssInline
+ *   Strip/CSS/Import.ts          -> Rest::Strip::Css
+ *   Strip/Dangling/Source/Map.ts -> Rest::Strip::SourceMap
+ *   Rewrite/Icons/Style/Sheet/URLs.ts -> Rest::Rewrite::IconsUrls
+ *   Rewrite/Node/Modules/Path.ts -> Rest::Replace::NodeModules
+ *   Rewrite/Static/Block/Self/Ref.ts  -> Rest::StaticBlock
+ *   Rewrite/Workbench/Base/URL.ts     -> Rest::Rewrite
+ *   Rewrite/Worker/URLs.ts            -> Rest::Rewrite::WorkerUrls
+ *   Static/To/Dynamic/Import.ts       -> Rest::Sequential
+ *   Catch/Output/Folder/Rejection.ts  -> Rest::Rewrite::OutputFolder
+ *
+ * They are therefore **not applied by this pipeline any more**. Rest's
+ * `Apply`/`Realize` is a library: until the build invokes it, a tree produced
+ * here carries none of those rewrites. `Replace/Product/Identity.ts` is *not*
+ * in the list - the coverage ledger marks it done, but Rest has no
+ * product-identity contract, so deleting it would drop the rewrite.
+ *
+ * CopyNodeModules → sourcemap strip is a logically-paired duo (copy freshly
+ * shipped JS; strip any now-dangling sourcemap comments), but **the pair is
+ * expressed via role-scoped transforms, not `CopyPlugin.AfterCopy`**. The
+ * strip half now lives in Rest; the `AfterCopy` hook on `CopyPlugin` stays
+ * intentionally unused here.
  */
 
 export * from "./Type.js";
@@ -129,10 +125,6 @@ export * from "./Type.js";
 export { default as ApplyPlugins } from "./Apply.js";
 
 export type { ApplyInput, ApplyOutcome } from "./Apply.js";
-
-export { default as StripCSSImport } from "./Transform/Strip/CSS/Import.js";
-
-export { default as InlineCSSImport } from "./Transform/Inline/CSS/Import.js";
 
 export { default as InjectNameShim } from "./Transform/Inject/Name/Shim.js";
 
@@ -166,43 +158,11 @@ export { default as InjectConfigurationOverlay } from "./Transform/Inject/Config
 
 export { default as InjectStorageOverlay } from "./Transform/Inject/Storage/Overlay.js";
 
-export { default as ForceTextAreaInput } from "./Transform/Force/Text/Area/Input.js";
-
-export { default as RewriteIconsStyleSheetURLs } from "./Transform/Rewrite/Icons/Style/Sheet/URLs.js";
-
 export { default as RewriteWebviewShellCSP } from "./Transform/Rewrite/Webview/Shell/CSP.js";
 
 export { default as RewriteNestedWorkerBootstrap } from "./Transform/Rewrite/Nested/Worker/Bootstrap.js";
 
-export { default as RewriteNodeModulesPath } from "./Transform/Rewrite/Node/Modules/Path.js";
-
 export { default as RewritePerfBaselineWorker } from "./Transform/Rewrite/Perf/Baseline/Worker.js";
-
-export { default as RewriteWorkerURLs } from "./Transform/Rewrite/Worker/URLs.js";
-
-export { default as RewriteWorkbenchBaseURL } from "./Transform/Rewrite/Workbench/Base/URL.js";
-
-export { default as RewriteStaticBlockSelfRef } from "./Transform/Rewrite/Static/Block/Self/Ref.js";
-
-export { default as HoistFunctionDeclarations } from "./Transform/Hoist/Function/Declarations.js";
-
-export { default as ReplaceElectronIPCService } from "./Transform/Replace/Electron/IPC/Service.js";
-
-export { default as ReplaceExtensionGalleryService } from "./Transform/Replace/Extension/Gallery/Service.js";
-
-export { default as ReplaceSharedProcess } from "./Transform/Replace/Shared/Process.js";
-
-export { default as ReplaceTelemetryService } from "./Transform/Replace/Telemetry/Service.js";
-
-export { default as ReplaceUpdateService } from "./Transform/Replace/Update/Service.js";
-
-export { default as StaticToDynamicImport } from "./Transform/Static/To/Dynamic/Import.js";
-
-export { default as StripDanglingSourceMap } from "./Transform/Strip/Dangling/Source/Map.js";
-
-export { default as ExtensionScannerIPC } from "./Transform/Extension/Scanner/IPC.js";
-
-export { default as CatchOutputFolderRejection } from "./Transform/Catch/Output/Folder/Rejection.js";
 
 export { default as StripWebviewIframeSandbox } from "./Transform/Strip/Webview/Iframe/Sandbox.js";
 
@@ -212,11 +172,7 @@ export { default as InjectShimHook } from "./Transform/Inject/Shim/Hook.js";
 
 export { default as InstrumentVscodeGit } from "./Transform/Instrument/Vscode/Git.js";
 
-export { default as DisableUnusedServices } from "./Transform/Disable/Unused/Services.js";
-
 export { default as ReplaceProductIdentity } from "./Transform/Replace/Product/Identity.js";
-
-export { default as ReplaceSearchService } from "./Transform/Replace/Search/Service.js";
 
 export { default as InjectEditorGPULayerCSS } from "./Transform/Inject/Editor/GPU/Layer/CSS.js";
 
@@ -298,14 +254,11 @@ export interface BuildPipelineInput {
 	readonly TauriMainProcessService: CopyTauriMainProcessServiceInput;
 
 	/**
-	 * Build profile name (e.g. "release-electron"). Controls the CSS-handling
-	 * strategy: `release-*` profiles inline CSS at build time via
-	 * `InlineCSSImport` (bytes embedded as `<style>` inserts, zero runtime
-	 * dependency on the Worker SW or `vscode-file://` scheme handler);
-	 * everything else falls back to runtime `_LOAD_CSS_WORKER` injection via
-	 * `StripCSSImport`. The original `.css` files are left on disk regardless,
-	 * so `vscode-file://` requests still resolve through Mountain's scheme
-	 * handler if anything bypasses the inlined version.
+	 * Build profile name (e.g. "release-electron"). It used to select the
+	 * CSS-handling strategy (`release-*` inlined CSS bytes, everything else
+	 * delegated to the Worker SW). Both strategies now live in Rest
+	 * (`Strip::CssInline`, `Strip::Css`), so the field is carried for the
+	 * callers that still pass it and no longer changes this pipeline.
 	 */
 	readonly Profile?: string;
 }
@@ -314,8 +267,7 @@ export interface BuildPipelineInput {
  * Master "disable Land customisations" gate. When `process.env.Disable`
  * is `true` (PascalCase, single-word - Land env-var convention), every
  * `Inject*` / `Replace*` / `Rewrite*` / `Strip*` / `Patch*` /
- * `ForceTextAreaInput` / `Hoist*` / `StaticToDynamic*` / `Catch*` /
- * `Instrument*` / `Disable*` Output transform is skipped. Only the
+ * `Instrument*` Output transform still registered here is skipped. Only the
  * Copy plugins (which physically populate `Target/Microsoft/VSCode/`
  * with upstream bytes) still run. The result is "vanilla VS Code on
  * Tauri" - useful when bisecting whether a regression is in our
@@ -341,11 +293,11 @@ const LandDisableAll =
  * IntersectionObserver), injects layout hints (z-index, isolation,
  * GPU-layer promotion, paint-prime offsetHeight reads), or applies
  * WKWebView compositor workarounds is skipped. All wire-level patches
- * (Replace*, StripWebviewIframe, PatchWebviewIframe, ExposeWorkbench,
- * Rewrite* URLs/CSP, DisableUnusedServices, EagerActivation, Storage
- * + Configuration overlays, Telemetry, Polling, IPC, etc.) remain
- * active. This restores stock VS Code CSS and rendering behaviour
- * while keeping every non-visual Land integration wired up.
+ * (StripWebviewIframe, PatchWebviewIframe, ExposeWorkbench,
+ * Rewrite* CSP, EagerActivation, Storage + Configuration overlays,
+ * Polling, IPC, etc.) remain active. This restores stock VS Code CSS and
+ * rendering behaviour while keeping every non-visual Land integration
+ * wired up.
  *
  * Code is NOT removed - the transforms are simply spliced out of the
  * pipeline array so flipping the env var back to `false` re-enables
@@ -365,10 +317,6 @@ const LandDisableUIFixes =
  * still hand-assemble their own arrays if they want to skip / reorder.
  */
 export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
-	const IsRelease = (Input.Profile ?? "").startsWith("release");
-
-	const CSSStrategy = IsRelease ? InlineCSSImport : StripCSSImport;
-
 	if (LandDisableAll) {
 		// Copy stage only. Vanilla VS Code lands in `Target/`; no
 		// patches are applied. The bundled-Electron entry imports the
@@ -406,8 +354,6 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		StubUnpublishedAddonsFactory(Input.Addons),
 
 		CopyTauriMainProcessServiceFactory(Input.TauriMainProcessService),
-
-		CSSStrategy,
 
 		InjectNameShim,
 
@@ -451,17 +397,6 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		// `.toString()` carried the mangled `$4e` reference; the worker
 		// scope had no `$4e` defined and crashed at line 7 of the blob URL.
 		RewritePerfBaselineWorker,
-
-		// Patch `vs/base/common/network.js`'s `nodeModulesPath` from
-		// `vs/../../node_modules` (over-resolves to `Static/node_modules`)
-		// to `vs/../node_modules` (resolves to `Static/Application/
-		// node_modules` where files actually exist after the build's
-		// CopyNodeModules step). Without this, every textmate / oniguruma
-		// / language-detection import returns the SPA `index.html`
-		// fallback, the browser parses HTML as JS, and ALL grammar /
-		// tokenization / syntax-highlighting silently breaks across
-		// every extension. Idempotent.
-		RewriteNodeModulesPath,
 
 		// Inject WKWebView polyfills + Blob worker URL rewrite into VS
 		// Code's Electron workbench entry. Runs at module-eval time so
@@ -572,14 +507,6 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		// disambiguate across APPLICATION / PROFILE / WORKSPACE scopes.
 		InjectStorageOverlay,
 
-		// Wrap `iconsStyleSheet.js`'s `getCSS()` so the emitted
-		// `@font-face` URLs are rewritten from `vscode-file://vscode-app`
-		// to same-origin paths the WKWebView can actually fetch. Without
-		// this, every extension-contributed codicon font (GitLens,
-		// dart-code, etc.) lands as a missing-glyph blank box because
-		// WKWebView has no `vscode-file://` handler.
-		RewriteIconsStyleSheetURLs,
-
 		// Force the workbench's ILifecycleService to advance through
 		// Starting -> Ready -> Restored -> Eventually as fast as
 		// possible at boot, rather than waiting on the stock 2-5 s
@@ -599,54 +526,6 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		// `IdleValue<T>` lazy-init pattern resolves eagerly. Trades
 		// tiny boot-time spike for predictable warm state. Idempotent.
 		...(LandDisableUIFixes ? [] : [InjectEagerIdleValue]),
-
-		// Rewrite `new URL("./worker.html", import.meta.url)` patterns
-		// to absolute origin-pinned `/Static/Application/...` URLs so
-		// they resolve regardless of where the bundled chunk lives.
-		// Without this, Vite-bundled chunks resolve worker scripts
-		// relative to `_astro/` and the dev server returns 404 HTML
-		// (browser parses it as JS, crashes with "Unexpected token <").
-		RewriteWorkerURLs,
-
-		// Rewrite the workbench loader's base URL from `vscode-file://`
-		// (which only resolves when Mountain's custom scheme handler is
-		// registered with the webview - not the case in dev profiles)
-		// to a plain `${location.origin}/Static/Application/` URL that
-		// resolves through the normal HTTP path Sky's pipeline serves.
-		RewriteWorkbenchBaseURL,
-
-		ReplaceElectronIPCService,
-
-		ReplaceSharedProcess,
-
-		// LAND-PATCH: replace VS Code's TelemetryService body with a
-		// no-op stub. Static `import` references in workbench.*
-		// resolve cleanly; consumers that DO call publicLog/etc.
-		// hit no-op methods. Compounds with Network.ts (excludes
-		// wire-level appenders) + InjectTelemetryConsentOff
-		// (pre-bakes consent off at boot).
-		ReplaceTelemetryService,
-
-		// LAND-PATCH: replace UpdateService + AbstractUpdateService
-		// bodies. State.Idle forever; checkForUpdates / downloadUpdate
-		// / quitAndInstall are no-ops. Auto-update goes through Air's
-		// signed-binary path (Mountain.key.pub verified), not
-		// update.code.visualstudio.com.
-		ReplaceUpdateService,
-
-		// LAND-PATCH: replace ExtensionGalleryService body. query()
-		// returns an empty pager; download/install reject with a
-		// helpful error. User extensions are sideloaded from
-		// ~/.fiddee/extensions/ - no marketplace traffic.
-		ReplaceExtensionGalleryService,
-
-		StaticToDynamicImport,
-
-		StripDanglingSourceMap,
-
-		ExtensionScannerIPC,
-
-		CatchOutputFolderRejection,
 
 		StripWebviewIframeSandbox,
 
@@ -699,16 +578,6 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		// Idempotent. Marker `__LAND_WEBVIEW_SHELL_CSP__`.
 		RewriteWebviewShellCSP,
 
-		// Flip Monaco's `editor.editContext` default from `true` to
-		// `false` so keyboard input flows through the legacy
-		// `<textarea class="inputarea">` rather than the modern
-		// EditContext-API `<div class="native-edit-context">`. The
-		// textarea path predates EditContext and is the codebase's
-		// battle-tested input route; WKWebView's EditContext support
-		// is flaky enough that focused divs swallow keystrokes
-		// silently. Idempotent. Marker `__LAND_FORCE_TEXTAREA_INPUT__`.
-		ForceTextAreaInput,
-
 		// Expose the IWorkbench facade + IInstantiationService on
 		// `globalThis` as `__CEL_WORKBENCH__` / `__CEL_INSTANTIATION_SERVICE__`
 		// / `__CEL_SERVICES__` so Sky's bridge code (SkyBridge,
@@ -735,25 +604,6 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		// the exact bail point in vscode.git's silent activation. Self-
 		// idempotent (skips the inject if marker already present).
 		InstrumentVscodeGit,
-
-		// Replace upstream contribution barrels for features Land
-		// intentionally does not back (auto-update, issue reporter, MS
-		// account / settings sync, welcome walkthrough, process explorer,
-		// experiments) with an empty default export. Removes broken UI,
-		// silences the "service not registered" warnings, and shortens
-		// boot. List lives in the transform itself.
-		DisableUnusedServices,
-
-		// Replace `RemoteSearchService`'s web-worker-backed file/text
-		// search provider with a Tauri-IPC client that delegates to
-		// Mountain's `search:findFiles` / `search:findInFiles` (Rust
-		// `ignore::WalkBuilder` + `grep-searcher`, `.gitignore`-aware by
-		// default). Without this, the workbench search panel shows files
-		// in the explorer pane but the match counter stays at 0 because
-		// no text-search backend ever runs, AND the file walker doesn't
-		// honour `.gitignore` so `Target/` / `node_modules/` appear in
-		// results.
-		ReplaceSearchService,
 
 		// Patch `LocalTerminalBackend._connectToDirectProxy` so it stops
 		// calling `acquirePort('vscode:createPtyHostMessageChannel', ...)`,
@@ -795,10 +645,9 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 
 	if (LandDisableUIFixes) {
 		// UI/rendering transforms were spliced out above. Every wire
-		// patch (Replace*, StripWebviewIframe, PatchWebviewIframe,
-		// ExposeWorkbench, Rewrite* URLs/CSP, DisableUnusedServices,
-		// EagerActivation, Storage + Configuration overlays, Telemetry,
-		// Polling, IPC, etc.) remains active.
+		// patch (StripWebviewIframe, PatchWebviewIframe,
+		// ExposeWorkbench, Rewrite* CSP, EagerActivation, Storage +
+		// Configuration overlays, Polling, IPC, etc.) remains active.
 		return Pipeline;
 	}
 

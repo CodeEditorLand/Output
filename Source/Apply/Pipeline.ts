@@ -55,23 +55,23 @@ if (LandDisableUIFixes) {
 // -----------------------------------------------------------------------------
 // COPY STEP: TauriMainProcessService.js into Target tree
 // -----------------------------------------------------------------------------
-// `ReplaceElectronIPCService` transform rewrites VS Code's
-// `vs/platform/ipc/electron-browser/mainProcessService.js` to
-// `import "./TauriMainProcessService.js"`. Sky's astro:build:done
-// pipeline copies the file into Sky/Target/Static/Application/ AFTER
-// Vite has finished walking modules - so the bundled tree (Vite) finds
-// the rewritten import but no sibling file, and fails with
+// `Rest::Substitute::Contract::ElectronIPCMainProcessService` names
+// `vs/platform/ipc/electron-browser/mainProcessService.js` as the module it
+// replaces with `TauriMainProcessService.js`. Sky's astro:build:done
+// pipeline copies files into Sky/Target/Static/Application/ AFTER
+// Vite has finished walking modules - so the bundled tree (Vite) would find
+// the substituted import but no sibling file, and fail with
 // `Could not resolve "./TauriMainProcessService.js"`.
 //
 // Fix: copy the compiled service into Output's own Target as the
-// canonical source, BEFORE transforms run. Both Sky paths (the
+// canonical source, BEFORE the transform pass. Both Sky paths (the
 // `/Static/Application/` copy and the bundled Vite walk) consume
 // Output's Target, so the file is available everywhere.
 // Each entry copies one compiled service module from `Configuration/Service/`
-// into the in-place VS Code tree at the location its companion transform
-// expects to import. The entries below are processed serially before the
-// transform pipeline runs so every transform's injected `import './Foo.js'`
-// already has its sibling on disk.
+// into the in-place VS Code tree at the location its contract names as the
+// provider. The entries below are processed serially before the transform
+// pipeline runs so every provider module is on disk before anything
+// references it - by a surviving transform here or by Rest's contract.
 const ServiceCopies: ReadonlyArray<{
 	From: string;
 
@@ -156,26 +156,27 @@ for (const Entry of ServiceCopies) {
 	console.log(`[Output/Pipeline] Copied ${Entry.From} -> ${To}`);
 }
 
-// `StaticToDynamicImport` and `StripCSSImport` / `InlineCSSImport` are
-// INTENTIONALLY excluded from this Output-side pipeline.
+// `StaticToDynamicImport` and `StripCSSImport` / `InlineCSSImport` were
+// never part of this Output-side pipeline. They rewrote static
+// `import "./foo.{js,css}"` statements into runtime forms (`await import(...)`
+// for JS, `_LOAD_CSS_WORKER(...)` for CSS), which suits the unbundled
+// `/Static/Application/` path but defeats the bundled tree: Vite walks
+// Output's Target and needs the static graph to extract CSS and emit one
+// hashed chunk (`cssCodeSplit: false` in `astro.config.ts`).
 //
-// They both rewrite static `import "./foo.{js,css}"` statements into
-// runtime forms (`await import(...)` for JS, `_LOAD_CSS_WORKER(...)`
-// for CSS). Those forms suit the existing `/Static/Application/` path
-// where every file is served as a separate HTTP asset and loaded
-// individually via the Worker SW.
-//
-// For the bundled tree (Vite walks Output's Target), we WANT static
-// imports so Rollup can follow the module graph and emit a single
-// hashed chunk. Same for CSS - Vite's native pipeline extracts and
-// hashes CSS assets into `_astro/`, with `cssCodeSplit: false` set
-// in `astro.config.ts` to fold every CSS module into one file.
-//
-// Sky's `astro:build:done` hook still runs the full `BuildPipeline`
-// (which DOES include StaticToDynamicImport + CSSStrategy) over
-// Sky/Target/Static/Application/, so the existing path keeps its
-// runtime-load behaviour. The two output trees diverge here on
-// purpose.
+// All three now live in Rest (`Sequential`, `Strip::Css`, `Strip::CssInline`)
+// and are selected per product there, so the two output trees still diverge
+// on purpose - by Rest's selection rather than by an omission here.
+// Transform stages that moved to `Element/Rest` are gone from this list:
+// the six service substitutions + extension scanner (`Rest::Substitute`),
+// `DisableUnusedServices` (`Rest::Disable`), `RewriteNodeModulesPath`
+// (`Rest::Replace::NodeModules`), `RewriteWorkerURLs` / `RewriteWorkbenchBaseURL`
+// / `RewriteIconsStyleSheetURLs` (`Rest::Rewrite`), `RewriteStaticBlockSelfRef`
+// (`Rest::StaticBlock`), `HoistFunctionDeclarations` (`Rest::Hoist`),
+// `StripDanglingSourceMap` (`Rest::Strip::SourceMap`),
+// `CatchOutputFolderRejection` (`Rest::Rewrite::OutputFolder`).
+// Nothing here re-implements them; `Rest::Apply` owns them once the build
+// invokes it.
 const Pipeline: Array<Plugin> = [
 	Configuration.InjectNameShim,
 
@@ -185,27 +186,7 @@ const Pipeline: Array<Plugin> = [
 
 	Configuration.RewritePerfBaselineWorker,
 
-	Configuration.RewriteNodeModulesPath,
-
 	Configuration.InjectWebViewPolyfills,
-
-	Configuration.RewriteWorkerURLs,
-
-	Configuration.RewriteWorkbenchBaseURL,
-
-	Configuration.RewriteStaticBlockSelfRef,
-
-	Configuration.HoistFunctionDeclarations,
-
-	Configuration.ReplaceElectronIPCService,
-
-	Configuration.ReplaceSharedProcess,
-
-	Configuration.StripDanglingSourceMap,
-
-	Configuration.ExtensionScannerIPC,
-
-	Configuration.CatchOutputFolderRejection,
 
 	Configuration.StripWebviewIframeSandbox,
 
@@ -221,10 +202,6 @@ const Pipeline: Array<Plugin> = [
 
 	Configuration.InstrumentVscodeGit,
 
-	Configuration.DisableUnusedServices,
-
-	Configuration.ReplaceSearchService,
-
 	Configuration.PatchLocalTerminalBackend,
 
 	// `globalThis.__CEL_OVERRIDE_CONFIG__` consult before upstream's
@@ -235,12 +212,6 @@ const Pipeline: Array<Plugin> = [
 	// `globalThis.__CEL_OVERRIDE_STORAGE__` consult on every typed
 	// read of `AbstractStorageService`. Composite key `<scope>:<key>`.
 	Configuration.InjectStorageOverlay,
-
-	// Wrap `iconsStyleSheet.js`'s `getCSS()` to rewrite emitted
-	// `@font-face` `vscode-file://vscode-app` URLs to same-origin
-	// paths the WKWebView can fetch. Fixes blank-glyph activity-bar
-	// icons for every extension-contributed codicon font.
-	Configuration.RewriteIconsStyleSheetURLs,
 
 	// Reserve the macOS traffic-light cluster width on the titlebar's
 	// left edge so the in-window menubar (`File / Edit / View / ...`)

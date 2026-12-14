@@ -6,5 +6,19 @@
 		"Recursive": true,
 		"Force": true,
 		"Exclude": ["copilot", "vscode-colorize-tests", "vscode-colorize-perf-tests", "vscode-api-tests", "vscode-test-resolver"]
+	},
+	{
+		"Comment": "The server's bootstraps require these: `bootstrap-meta.js` does `require(\"../product.json\")` and `require(\"../package.json\")` because our compile leaves the `BUILD_INSERT_PRODUCT_CONFIGURATION` placeholders unsubstituted, so the fallback branch is the one that runs. Both are tracked source at the dependency's root - the authority upstream itself reads - not a sibling Element's copy. Destination is one level above the tree, which is where those `../` paths land.",
+		"From": "../../Dependency/Microsoft/Dependency/Editor/product.json",
+		"To": "Target/Microsoft/product.json",
+		"Recursive": false,
+		"Force": true
+	},
+	{
+		"Comment": "Same reason as product.json above: `bootstrap-meta.js` requires `../package.json`.",
+		"From": "../../Dependency/Microsoft/Dependency/Editor/package.json",
+		"To": "Target/Microsoft/package.json",
+		"Recursive": false,
+		"Force": true
 	}
 ]

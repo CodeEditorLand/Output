@@ -293,15 +293,15 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 				// failure fails the build rather than silently falling back to
 				// a compiler the artifact was not built with.
 				...((Rest) => (Rest === null ? [] : [Rest]))(
+					// This config compiles to
+					// Configuration/ESBuild/Microsoft/<Name>.js and the
+					// plugin to Configuration/ESBuild/Rest/Plugin.js, so
+					// the import is one level UP and then into Rest.
+					// Getting this wrong is not cosmetic: a failed
+					// dynamic import throws, the whole asset Build dies,
+					// and the script still exits 0 with a tree that has
+					// no CSS at all.
 					(
-						// This config compiles to
-						// Configuration/ESBuild/Microsoft/<Name>.js and the
-						// plugin to Configuration/ESBuild/Rest/Plugin.js, so
-						// the import is one level UP and then into Rest.
-						// Getting this wrong is not cosmetic: a failed
-						// dynamic import throws, the whole asset Build dies,
-						// and the script still exits 0 with a tree that has
-						// no CSS at all.
 						await import("../Rest/Plugin.js")
 					).createRestPluginIfEnabled(),
 				),

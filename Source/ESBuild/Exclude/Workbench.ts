@@ -55,8 +55,9 @@ export default (Prefix: string) => [
 	// this file as its web client, so excluding it answers 404 for every path
 	// while the server sits there listening. The difference is the product,
 	// not the file, so the product decides.
-	...((globalThis as { process?: { env?: Record<string, string | undefined> } })
-		.process?.env?.["Product"]?.toLowerCase() === "server"
+	...((
+		globalThis as { process?: { env?: Record<string, string | undefined> } }
+	).process?.env?.["Product"]?.toLowerCase() === "server"
 		? []
 		: [
 				`${Prefix}/code/browser/workbench/callback.html`,

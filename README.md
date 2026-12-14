@@ -218,29 +218,29 @@ source path to its protocol and use case.
 
 ## Key Components 🧩
 
-| Component              | Path                                        | Description                                                                                                      |
-| ---------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| ESBuild Entry          | `Source/ESBuild.ts`                         | ESBuild entry point and configuration                                                                            |
-| ESBuild Output         | `Source/ESBuild/Output.ts`                  | ESBuild configuration with ESM format, Node.js platform, ES Next target, and conditional Rest plugin integration |
-| Rest Plugin            | `Source/ESBuild/Rest/Plugin.ts`             | TypeScript file interception, Rest compiler invocation, source map emission, and fallback to esbuild on errors   |
-| Microsoft Targets      | `Source/ESBuild/Microsoft/`                 | VSCode build targets                                                                                             |
-| CodeEditorLand Targets | `Source/ESBuild/CodeEditorLand/`            | CEL build targets                                                                                                |
-| Exclude Patterns       | `Source/ESBuild/Exclude/`                   | Module exclusion patterns for build filtering                                                                    |
-| Plugin Index           | `Source/Plugin/Index.ts`                    | Plugin registration and composition                                                                              |
-| Plugin Types           | `Source/Plugin/Type.ts`                     | Plugin type definitions                                                                                          |
-| Plugin Apply           | `Source/Plugin/Apply.ts`                    | Plugin application logic                                                                                         |
-| Apply Pipeline         | `Source/Apply/Pipeline.ts`                  | Transform pipeline orchestration                                                                                 |
-| Copy Plugin            | `Source/Plugin/Copy.ts`                     | Asset copy plugin                                                                                                |
-| Polyfill Plugin        | `Source/Plugin/Polyfill/`                   | Polyfill injection plugin                                                                                        |
-| Transform Plugin       | `Source/Plugin/Transform/`                  | AST transform plugin (30+ transform sub-modules)                                                                 |
-| Polyfills              | `Element/Sky/Source/Function/Polyfill/`     | Moved to `Sky`: it loads them into the webview it builds, so it owns them                                        |
-| Asset Style            | `Source/Asset/Style/`                       | Asset style processing (Editor and Terminal GPU layers)                                                          |
-| Tauri Service          | `Source/Service/Tauri/`                     | Tauri IPC service helpers                                                                                        |
-| CEL Service            | `Source/Service/CEL/`                       | CodeEditorLand service helpers                                                                                   |
-| Dev Service            | `Source/Service/Dev/Log.ts`                 | Development service helpers                                                                                      |
-| Trace Service          | `Source/Service/Trace.ts`                   | Build tracing utilities                                                                                          |
-| Build Script           | `Source/prepublishOnly.sh`                  | Build orchestration script                                                                                       |
-| Dev Script             | `Source/Run.sh`                             | Development watch mode                                                                                           |
+| Component              | Path                                    | Description                                                                                                      |
+| ---------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ESBuild Entry          | `Source/ESBuild.ts`                     | ESBuild entry point and configuration                                                                            |
+| ESBuild Output         | `Source/ESBuild/Output.ts`              | ESBuild configuration with ESM format, Node.js platform, ES Next target, and conditional Rest plugin integration |
+| Rest Plugin            | `Source/ESBuild/Rest/Plugin.ts`         | TypeScript file interception, Rest compiler invocation, source map emission, and fallback to esbuild on errors   |
+| Microsoft Targets      | `Source/ESBuild/Microsoft/`             | VSCode build targets                                                                                             |
+| CodeEditorLand Targets | `Source/ESBuild/CodeEditorLand/`        | CEL build targets                                                                                                |
+| Exclude Patterns       | `Source/ESBuild/Exclude/`               | Module exclusion patterns for build filtering                                                                    |
+| Plugin Index           | `Source/Plugin/Index.ts`                | Plugin registration and composition                                                                              |
+| Plugin Types           | `Source/Plugin/Type.ts`                 | Plugin type definitions                                                                                          |
+| Plugin Apply           | `Source/Plugin/Apply.ts`                | Plugin application logic                                                                                         |
+| Apply Pipeline         | `Source/Apply/Pipeline.ts`              | Transform pipeline orchestration                                                                                 |
+| Copy Plugin            | `Source/Plugin/Copy.ts`                 | Asset copy plugin                                                                                                |
+| Polyfill Plugin        | `Source/Plugin/Polyfill/`               | Polyfill injection plugin                                                                                        |
+| Transform Plugin       | `Source/Plugin/Transform/`              | AST transform plugin (30+ transform sub-modules)                                                                 |
+| Polyfills              | `Element/Sky/Source/Function/Polyfill/` | Moved to `Sky`: it loads them into the webview it builds, so it owns them                                        |
+| Asset Style            | `Source/Asset/Style/`                   | Asset style processing (Editor and Terminal GPU layers)                                                          |
+| Tauri Service          | `Source/Service/Tauri/`                 | Tauri IPC service helpers                                                                                        |
+| CEL Service            | `Source/Service/CEL/`                   | CodeEditorLand service helpers                                                                                   |
+| Dev Service            | `Source/Service/Dev/Log.ts`             | Development service helpers                                                                                      |
+| Trace Service          | `Source/Service/Trace.ts`               | Build tracing utilities                                                                                          |
+| Build Script           | `Source/prepublishOnly.sh`              | Build orchestration script                                                                                       |
+| Dev Script             | `Source/Run.sh`                         | Development watch mode                                                                                           |
 
 ---
 
@@ -265,14 +265,7 @@ Output/
 |   |   +-- Copy.ts             # Asset copy plugin.
 |   |   +-- Polyfill/           # Polyfill injection plugin.
 |   |   `-- Transform/          # AST transform plugin (30+ modules).
-|   +-- Polyfill/
-|   |   +-- Telemetry.ts        # Telemetry polyfill.
-|   |   +-- Child/              # Child process polyfills.
-|   |   +-- File/               # File system polyfills.
-|   |   +-- IPC/                # IPC polyfills.
-|   |   +-- Native/             # Native module polyfills.
-|   |   +-- Process/            # Process polyfills.
-|   |   `-- Shared/             # Shared polyfill utilities.
+|   +-- (polyfills moved to Element/Sky/Source/Function/Polyfill)
 |   +-- Asset/
 |   |   `-- Style/              # Asset style processing.
 |   |       +-- Editor/         # Editor GPU layer CSS.

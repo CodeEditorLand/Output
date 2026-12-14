@@ -162,4 +162,13 @@ export { NullExtensionGalleryService as AbstractExtensionGalleryService };
 
 export const ExtensionGalleryService_default = NullExtensionGalleryService;
 
+/**
+ * VS Code's own node server CLI (`vs/server/node/remoteExtensionHostAgentCli.js`)
+ * imports this name. The browser workbench never asks for it, so a stub that
+ * omitted it left the server entry dead at its first import:
+ * `does not provide an export named 'ExtensionGalleryServiceWithNoStorageService'`.
+ * Same no-op class - the server gets an offline gallery like everything else.
+ */
+export { NullExtensionGalleryService as ExtensionGalleryServiceWithNoStorageService };
+
 export default NullExtensionGalleryService;

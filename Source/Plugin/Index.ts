@@ -239,11 +239,24 @@ export {
 export type { CopyTauriMainProcessServiceInput } from "./Copy/Copy/Tauri/Main/Process/Service.js";
 
 export interface BuildPipelineInput {
-	readonly VSOutput: CopyVSOutputInput;
+	/**
+	 * The `vs` tree to copy into the consumer's own `Static/Application/vs`.
+	 * Omitted by a consumer that serves Output's tree in place: a copy is a
+	 * second generation of the same bytes, and `NeedsCopy` is rsync `--quick`
+	 * (skip when size and mtime match), which never removes a file the source
+	 * has dropped - so a copy accumulates every generation ever built.
+	 */
+	readonly VSOutput?: CopyVSOutputInput;
 
 	readonly VSRootFiles: CopyVSRootFilesInput;
 
-	readonly Supplement: SupplementFromDependencyInput;
+	/**
+	 * Gap-filler: copies the dependency's raw `out/vs` over the destination
+	 * with `Force: false`, so it re-adds every file the pruned source lacks
+	 * (`test/` included). Only a consumer that owns a copy needs it; one that
+	 * serves Output's tree must not have it, or the pruning is undone.
+	 */
+	readonly Supplement?: SupplementFromDependencyInput;
 
 	readonly Worker: CopyWorkerInput;
 
@@ -317,6 +330,18 @@ const LandDisableUIFixes =
  * still hand-assemble their own arrays if they want to skip / reorder.
  */
 export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
+	// A consumer that serves Output's tree in place passes neither input, and
+	// the two copy stages disappear. Output's own population of
+	// `Target/Microsoft/VSCode/` still passes both, so its behaviour is
+	// unchanged.
+	const VSOutputStage: Array<Plugin> = Input.VSOutput
+		? [CopyVSOutputFactory(Input.VSOutput)]
+		: [];
+
+	const SupplementStage: Array<Plugin> = Input.Supplement
+		? [SupplementFromDependencyFactory(Input.Supplement)]
+		: [];
+
 	if (LandDisableAll) {
 		// Copy stage only. Vanilla VS Code lands in `Target/`; no
 		// patches are applied. The bundled-Electron entry imports the
@@ -324,11 +349,11 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		// work in this mode, the regression is upstream / Tauri /
 		// WKWebView, not Land.
 		return [
-			CopyVSOutputFactory(Input.VSOutput),
+			...VSOutputStage,
 
 			CopyVSRootFilesFactory(Input.VSRootFiles),
 
-			SupplementFromDependencyFactory(Input.Supplement),
+			...SupplementStage,
 
 			CopyWorkerFactory(Input.Worker),
 
@@ -341,11 +366,11 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 	}
 
 	const Pipeline: Array<Plugin> = [
-		CopyVSOutputFactory(Input.VSOutput),
+		...VSOutputStage,
 
 		CopyVSRootFilesFactory(Input.VSRootFiles),
 
-		SupplementFromDependencyFactory(Input.Supplement),
+		...SupplementStage,
 
 		CopyWorkerFactory(Input.Worker),
 

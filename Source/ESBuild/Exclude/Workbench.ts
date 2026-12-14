@@ -49,11 +49,22 @@ export default (Prefix: string) => [
 
 	// `${Prefix}/workbench/contrib/welcome*`,
 
-	`${Prefix}/code/browser/workbench/callback.html`,
+	// The workbench pages are Sky's redundancy: Astro generates its own
+	// index.html and the Tauri shell never loads VS Code's. A node-server
+	// product is the opposite - `vs/server/node/server.main.js` serves exactly
+	// this file as its web client, so excluding it answers 404 for every path
+	// while the server sits there listening. The difference is the product,
+	// not the file, so the product decides.
+	...((globalThis as { process?: { env?: Record<string, string | undefined> } })
+		.process?.env?.["Product"]?.toLowerCase() === "server"
+		? []
+		: [
+				`${Prefix}/code/browser/workbench/callback.html`,
 
-	`${Prefix}/code/browser/workbench/workbench-dev.html`,
+				`${Prefix}/code/browser/workbench/workbench-dev.html`,
 
-	`${Prefix}/code/browser/workbench/workbench.html`,
+				`${Prefix}/code/browser/workbench/workbench.html`,
+			]),
 
 	// `${Prefix}/workbench/contrib/webview/browser/pre/fake.html`,
 

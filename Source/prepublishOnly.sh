@@ -50,6 +50,11 @@ Rest)
 		exit 1
 	fi
 
+	# The product this branch builds: the node server serves VS Code's own
+	# workbench pages, so the exclusion family that drops them for the Sky
+	# shell must not apply here.
+	export Product=Server
+
 	# Assets first, then the compile.
 	#
 	# Order is load-bearing because `Clean` is the build tool's own switch: a

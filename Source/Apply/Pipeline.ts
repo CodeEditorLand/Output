@@ -35,6 +35,26 @@ import type { Plugin } from "../Plugin/Type.js";
 const Configuration = await import("../Plugin/Index.js");
 
 // -----------------------------------------------------------------------------
+// Disable master gate (mirrors Plugin/Index.ts's LandDisableAll)
+// -----------------------------------------------------------------------------
+// `Disable=true` means "vanilla VS Code": every transform in this pass is
+// skipped, so Output's tree stays exactly what the compiler emitted. It is the
+// same switch Sky's pipeline honours, and it is read from the environment
+// because `.env.Land` is sourced with `set -a` - a shell export is overridden
+// by that file, so the file is the only place the value can be relied on.
+//
+// Nothing is removed: the pipeline literal below is intact, and flipping the
+// value back to false re-enables every stage in one rebuild.
+const LandDisableAll =
+	(
+		(
+			globalThis as {
+				process?: { env?: Record<string, string | undefined> };
+			}
+		).process?.env?.["Disable"] ?? ""
+	).toLowerCase() === "true";
+
+// -----------------------------------------------------------------------------
 // DisableUIFixes detection (mirrors Plugin/Index.ts's LandDisableUIFixes)
 // -----------------------------------------------------------------------------
 const LandDisableUIFixes =
@@ -257,10 +277,18 @@ const Pipeline: Array<Plugin> = [
 const Target = resolve(process.cwd(), "Target/Microsoft/VSCode");
 
 const Outcome = await ApplyPlugins({
-	Plugins: Pipeline,
+	Plugins: LandDisableAll ? [] : Pipeline,
+
 	Roots: [{ Path: Target, Role: "app" }],
+
 	Log: (Message) => console.log(`[Output/Pipeline] ${Message}`),
 });
+
+if (LandDisableAll) {
+	console.log(
+		"[Output/Pipeline] Disable=true - every transform skipped. Output's tree is what the compiler emitted (vanilla VS Code).",
+	);
+}
 
 const RewrittenTotal = Outcome.Transform.reduce(
 	(Sum, Item) => Sum + Item.Rewritten,

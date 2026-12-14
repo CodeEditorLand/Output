@@ -25,12 +25,18 @@ Build "Source/**/*.{ts,json}" \
 	--ESBuild Source/ESBuild/Output.ts
 
 # The compile provider for the upstream tree. `Compiler=Rest` compiles the
-# dependency's TypeScript from source; the default copies the dependency's
-# already-compiled output through esbuild.
+# dependency's TypeScript from source straight into the served tree; the default
+# copies the dependency's already-compiled output through esbuild.
 #
-# Rest emits JavaScript only, so the asset half of the tree - CSS, HTML, JSON,
-# media, fonts - still comes from the compiled `$Build` directory in both
-# branches. That asymmetry is why this is a branch and not a flag on one call.
+# Two writers, one path mapping: Rest emits the JavaScript, esbuild copies the
+# non-TypeScript half from the same `src`, so both describe one source and
+# nothing here reads `out/`.
+#
+# No staging root, deliberately. A staging tree only pays off if it is scanned,
+# and that scan drops `vs/server/` - "Simple includes match: .../vs/server/node/
+# ... includes vs/server/" - which is the half this build exists to keep. One
+# copy per half, both straight into Target/, and the exclusion families are left
+# to the product decision they belong to.
 #
 # `RestBinary` overrides the executable; the default is the workspace build,
 # because `Rest` is not installed on PATH.
@@ -44,23 +50,36 @@ Rest)
 		exit 1
 	fi
 
-	"$RestBinary" compile \
-		--input "../../Dependency/Microsoft/Dependency/Editor/src" \
-		--output "Target/Microsoft/VSCode" \
-		--module esmodule \
-		--target esnext \
-		--Parallel
-
-	# Assets come from `src`, not from `$Build`: the point of this branch is
-	# that the dependency does not have to be compiled at all, so nothing here
-	# may read `out/`. Rest emits JavaScript from the same tree these are
-	# copied from, so the two halves describe one source.
+	# Assets first, then the compile.
+	#
+	# Order is load-bearing because `Clean` is the build tool's own switch: a
+	# `Build` with `Clean=true` wipes its own `outdir`, which here is the tree
+	# this branch writes. Running the asset `Build` first lets that wipe land
+	# before anything is compiled into the tree; compiling first would have the
+	# wipe delete the compile output. The tool owns the deletion, as it does
+	# everywhere else - no shell `rm` belongs in this script.
+	#
 	# `js` and `txt` are in the list on purpose: `src` holds 38 vendored
 	# JavaScript files (dompurify, marked) that no `.ts` sibling shadows -
 	# measured, zero collisions - so the compiler never emits them, and
 	# without them 74 relative imports resolve to nothing.
 	Build "../../Dependency/Microsoft/Dependency/Editor/src/**/*.{css,fish,html,json,jsx,cjs,mjs,md,mp3,png,ps1,psm1,scm,scpt,sh,svg,ttf,zsh,js,txt}" \
 		--ESBuild Configuration/ESBuild/"$Dependency".js
+
+	"$RestBinary" compile \
+		--input "../../Dependency/Microsoft/Dependency/Editor/src" \
+		--output "Target/$Dependency" \
+		--module esmodule \
+		--target esnext \
+		--Exclude "node_modules,.d.ts,/test/" \
+		--Parallel
+
+	# The server's layout - built-in extensions beside the compiler output, a
+	# product descriptor at the root - is placed by Rest's `artifact` verb from
+	# the declared set in Source/Artifact/Server.toml. No shell copy: the
+	# placement is data and the mechanism is Rust, so the same script produces
+	# the same tree on any host.
+	"$RestBinary" artifact --config Source/Artifact/Server.json
 	;;
 
 *)

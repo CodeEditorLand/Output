@@ -10,6 +10,20 @@ export const Prefix = "vs";
 export const Dependency = (await import("../../ESBuild.js")).Dependency;
 
 /**
+ * The tree the asset entries come from.
+ *
+ * It must be the tree the `Build` glob names, because `outbase` is what strips
+ * the prefix: `src/vs/base/common/x.css` lands at `vs/base/common/x.css`. It
+ * used to name `out/` while the glob named `src/`, which leaves every entry
+ * outside the base - the 19 missing CSS files under `vs/base/browser/ui/` and
+ * the stale-generation mismatch came from exactly that.
+ *
+ * `Rest compile` writes its JavaScript straight into `Target/${Dependency}`, so
+ * there is no staging root: one copy per half, both from `src`.
+ */
+export const Source = "../../Dependency/Microsoft/Dependency/Editor/src";
+
+/**
  * @module ESBuild
  *
  */
@@ -23,7 +37,7 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 			// Strip the source prefix so vs/base/common/uri.js lands at
 			// Target/Microsoft/VSCode/vs/base/common/uri.js (not at the
 			// full Dependency/... path that esbuild's LCA algorithm picks).
-			outbase: `../../Dependency/Microsoft/Dependency/Editor/out`,
+			outbase: Source,
 
 			tsconfig: `tsconfig/${Dependency}.json`,
 
@@ -261,6 +275,14 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 				// a compiler the artifact was not built with.
 				...((Rest) => (Rest === null ? [] : [Rest]))(
 					(
+						// This config compiles to
+						// Configuration/ESBuild/Microsoft/<Name>.js and the
+						// plugin to Configuration/ESBuild/Rest/Plugin.js, so
+						// the import is one level UP and then into Rest.
+						// Getting this wrong is not cosmetic: a failed
+						// dynamic import throws, the whole asset Build dies,
+						// and the script still exits 0 with a tree that has
+						// no CSS at all.
 						await import("../Rest/Plugin.js")
 					).createRestPluginIfEnabled(),
 				),

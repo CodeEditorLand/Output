@@ -260,9 +260,9 @@ export interface BuildPipelineInput {
 
 	readonly Worker: CopyWorkerInput;
 
-	readonly NodeModules: CopyNodeModulesInput;
+	readonly NodeModules?: CopyNodeModulesInput;
 
-	readonly Addons: StubUnpublishedAddonsInput;
+	readonly Addons?: StubUnpublishedAddonsInput;
 
 	readonly TauriMainProcessService: CopyTauriMainProcessServiceInput;
 
@@ -342,6 +342,20 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 		? [SupplementFromDependencyFactory(Input.Supplement)]
 		: [];
 
+	// Neither of these ships a file the workbench imports: the compiled tree
+	// references `node_modules/@xterm` zero times, so a `node_modules` tree
+	// beside it is payload nothing reads - and it is what failed Sky's build
+	// ("no candidate resolved for .../node_modules/@xterm/xterm") after the
+	// projection itself had succeeded. A consumer that needs them supplies
+	// them; a consumer that does not ships nothing.
+	const NodeModulesStage: Array<Plugin> = Input.NodeModules
+		? [CopyNodeModulesFactory(Input.NodeModules)]
+		: [];
+
+	const AddonsStage: Array<Plugin> = Input.Addons
+		? [StubUnpublishedAddonsFactory(Input.Addons)]
+		: [];
+
 	if (LandDisableAll) {
 		// Copy stage only. Vanilla VS Code lands in `Target/`; no
 		// patches are applied. The bundled-Electron entry imports the
@@ -357,9 +371,9 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 
 			CopyWorkerFactory(Input.Worker),
 
-			CopyNodeModulesFactory(Input.NodeModules),
+			...NodeModulesStage,
 
-			StubUnpublishedAddonsFactory(Input.Addons),
+			...AddonsStage,
 
 			CopyTauriMainProcessServiceFactory(Input.TauriMainProcessService),
 		];
@@ -374,9 +388,9 @@ export const BuildPipeline = (Input: BuildPipelineInput): Array<Plugin> => {
 
 		CopyWorkerFactory(Input.Worker),
 
-		CopyNodeModulesFactory(Input.NodeModules),
+		...NodeModulesStage,
 
-		StubUnpublishedAddonsFactory(Input.Addons),
+		...AddonsStage,
 
 		CopyTauriMainProcessServiceFactory(Input.TauriMainProcessService),
 

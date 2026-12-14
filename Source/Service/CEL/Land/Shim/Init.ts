@@ -186,11 +186,25 @@ function wrapServiceCollectionForAudit(sc) {
 // 🔵 Audit log (in-memory ring buffer, flushed to Mountain dev log)
 // ══════════════════════════════════════════════════════════════════════
 
-const auditEntries = [];
+interface AuditEntry {
+	ts: number;
+
+	serviceId: string;
+
+	action: string;
+
+	resolved: boolean;
+}
+
+const auditEntries: AuditEntry[] = [];
 
 const MAX_AUDIT = 500;
 
-function recordAuditEntryLocal(serviceId, action, resolved) {
+function recordAuditEntryLocal(
+	serviceId: string,
+	action: string,
+	resolved: boolean,
+): void {
 	auditEntries.push({ ts: Date.now(), serviceId, action, resolved });
 
 	if (auditEntries.length > MAX_AUDIT) {
@@ -203,14 +217,20 @@ function flushAuditLog() {
 
 	const batch = auditEntries.splice(0);
 
-	const summary = {};
+	const summary: Record<string, number> = {};
 
 	for (const e of batch) {
 		summary[e.serviceId] = (summary[e.serviceId] || 0) + 1;
 	}
 
 	try {
-		const g = globalThis || window;
+		// `__TAURI__` is injected by the shell at runtime, so it is not on the
+		// `globalThis` type - the cast is the boundary, not an escape from it.
+		const g = (globalThis || window) as unknown as Record<
+			string,
+			// biome-ignore lint/suspicious/noExplicitAny: runtime-injected surface
+			any
+		>;
 
 		const tauri = g["__TAURI__"] || {};
 
@@ -234,10 +254,12 @@ function flushAuditLog() {
 // 🔵 Service replacement helpers
 // ══════════════════════════════════════════════════════════════════════
 
-function replaceTelemetryService(sc) {
+function replaceTelemetryService(sc: {
+	get: (id: unknown) => unknown;
+}): void {
 	const originalGet = sc.get.bind(sc);
 
-	sc.get = function (id) {
+	sc.get = function (id: unknown) {
 		const idStr = String(id);
 
 		if (

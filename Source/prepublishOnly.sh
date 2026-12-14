@@ -55,7 +55,11 @@ Rest)
 	# that the dependency does not have to be compiled at all, so nothing here
 	# may read `out/`. Rest emits JavaScript from the same tree these are
 	# copied from, so the two halves describe one source.
-	Build "../../Dependency/Microsoft/Dependency/Editor/src/**/*.{css,fish,html,json,jsx,cjs,mjs,md,mp3,png,ps1,psm1,scm,scpt,sh,svg,ttf,zsh}" \
+	# `js` and `txt` are in the list on purpose: `src` holds 38 vendored
+	# JavaScript files (dompurify, marked) that no `.ts` sibling shadows -
+	# measured, zero collisions - so the compiler never emits them, and
+	# without them 74 relative imports resolve to nothing.
+	Build "../../Dependency/Microsoft/Dependency/Editor/src/**/*.{css,fish,html,json,jsx,cjs,mjs,md,mp3,png,ps1,psm1,scm,scpt,sh,svg,ttf,zsh,js,txt}" \
 		--ESBuild Configuration/ESBuild/"$Dependency".js
 	;;
 

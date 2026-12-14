@@ -41,9 +41,8 @@ if [ ! -x "$RestBinary" ]; then
 	exit 1
 fi
 
-# The product this builds: a tree a node process serves, so the exclusion
-# family that drops VS Code's own workbench pages (for the Sky shell) must not
-# apply here.
-export Product=Server
+# The product this builds. `Server` (node serves the tree) is the default; the
+# app passes `Product=Static` or `Product=IPC` and gets the same deriver.
+export Product="${Product:-Server}"
 
 exec "$RestBinary" server

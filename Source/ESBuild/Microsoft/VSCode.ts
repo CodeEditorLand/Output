@@ -94,6 +94,25 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 				".cjs": "copy",
 				".mjs": "copy",
 				".css": "copy",
+
+				// Every non-code type the tree carries needs a `copy` loader
+				// or esbuild has no way to emit it: an extension without one
+				// is an error for the entry, and the file simply never
+				// reaches the tree. Measured before this: `json` 1 of 170,
+				// `html` 7 of 72, `txt` 2 of 56 - including
+				// `vs/code/browser/workbench/workbench.html`, which the node
+				// server resolves as its web client, so the server answered
+				// 404 for every path.
+				".html": "copy",
+				".json": "copy",
+				".md": "copy",
+				".png": "copy",
+				".svg": "copy",
+				".txt": "copy",
+				".mp3": "copy",
+				".woff": "copy",
+				".woff2": "copy",
+				".ttf": "copy",
 			},
 
 			minify: false,

@@ -233,12 +233,7 @@ source path to its protocol and use case.
 | Copy Plugin            | `Source/Plugin/Copy.ts`                     | Asset copy plugin                                                                                                |
 | Polyfill Plugin        | `Source/Plugin/Polyfill/`                   | Polyfill injection plugin                                                                                        |
 | Transform Plugin       | `Source/Plugin/Transform/`                  | AST transform plugin (30+ transform sub-modules)                                                                 |
-| Child Process Polyfill | `Source/Polyfill/Child/Process/Polyfill.ts` | `child_process` polyfills                                                                                        |
-| File System Polyfill   | `Source/Polyfill/File/`                     | `fs` polyfills                                                                                                   |
-| IPC Polyfill           | `Source/Polyfill/IPC/`                      | `Electron` IPC polyfills                                                                                         |
-| Native Module Polyfill | `Source/Polyfill/Native/Module/Polyfill.ts` | Native module polyfills                                                                                          |
-| Process Polyfill       | `Source/Polyfill/Process/Polyfill.ts`       | `process.*` polyfills                                                                                            |
-| Telemetry Polyfill     | `Source/Polyfill/Telemetry.ts`              | Telemetry polyfill                                                                                               |
+| Polyfills              | `Element/Sky/Source/Function/Polyfill/`     | Moved to `Sky`: it loads them into the webview it builds, so it owns them                                        |
 | Asset Style            | `Source/Asset/Style/`                       | Asset style processing (Editor and Terminal GPU layers)                                                          |
 | Tauri Service          | `Source/Service/Tauri/`                     | Tauri IPC service helpers                                                                                        |
 | CEL Service            | `Source/Service/CEL/`                       | CodeEditorLand service helpers                                                                                   |

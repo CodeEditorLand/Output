@@ -10,20 +10,20 @@
 	{
 		"Comment": "The server's bootstraps require these: `bootstrap-meta.js` does `require(\"../product.json\")` and `require(\"../package.json\")` because our compile leaves the `BUILD_INSERT_PRODUCT_CONFIGURATION` placeholders unsubstituted, so the fallback branch is the one that runs. Both are tracked source at the dependency's root - the authority upstream itself reads - not a sibling Element's copy. Destination is one level above the tree, which is where those `../` paths land.",
 		"From": "../../Dependency/Microsoft/Dependency/Editor/product.json",
-		"To": "Target/Microsoft/product.json",
+		"To": "Target/Microsoft/VSCode/product.json",
 		"Recursive": false,
 		"Force": true
 	},
 	{
-		"Comment": "Same reason as product.json above: `bootstrap-meta.js` requires `../package.json`.",
+		"Comment": "Same reason as product.json above: `bootstrap-meta.js` requires `../product.json` and `../package.json` from inside `out/`, so both sit at the app root beside `out/` - upstream's `resources/app` layout, which is also what the server's `/oss-dev/static/out/` mount and its `../extensions` scan assume.",
 		"From": "../../Dependency/Microsoft/Dependency/Editor/package.json",
-		"To": "Target/Microsoft/package.json",
+		"To": "Target/Microsoft/VSCode/package.json",
 		"Recursive": false,
 		"Force": true
 	},
 	{
-		"Comment": "The server's entry. `server-main.js` needs `globalThis._VSCODE_FILE_ROOT` before anything loads - `vs/base/common/network.js` throws `Cannot determine URI for module id!` without it, and `webClientServer.js` computes APP_ROOT from that call at module scope, so the web client never initialises and every path answers 404 while the server sits there listening. Only `bootstrap-esm.js` sets it, and that file boots the browser entry, not the server. This is an inline body rather than a checked-in file: it is derived from the tree it sits in, and `Artifact::Inline` already writes `data:text/javascript,` sources.",
-		"From": "data:text/javascript,globalThis._VSCODE_FILE_ROOT = import.meta.dirname; await import(\"./server-main.js\");",
+		"Comment": "The server's entry. `server-main.js` needs `globalThis._VSCODE_FILE_ROOT` before anything loads - `vs/base/common/network.js` throws `Cannot determine URI for module id!` without it, and `webClientServer.js` computes APP_ROOT from that call at module scope, so the web client never initialises and every path answers 404 while the server sits listening. Only `bootstrap-esm.js` sets it, and that file boots the browser entry, not the server. The root is the app root plus `out/`, which is where the code tree lives and what makes the static mount and the `../extensions` scan line up. An inline body rather than a checked-in file: it is derived from the tree it sits in, and `Artifact::Inline` already writes `data:text/javascript,` sources.",
+		"From": "data:text/javascript,globalThis._VSCODE_FILE_ROOT = import.meta.dirname + \"/out\"; await import(\"./out/server-main.js\");",
 		"To": "Target/Microsoft/VSCode/serve.js",
 		"Recursive": false,
 		"Force": true

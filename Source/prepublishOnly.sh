@@ -73,7 +73,7 @@ Rest)
 
 	"$RestBinary" compile \
 		--input "../../Dependency/Microsoft/Dependency/Editor/src" \
-		--output "Target/$Dependency" \
+		--output "Target/$Dependency/out" \
 		--module esmodule \
 		--target esnext \
 		--Exclude "node_modules,.d.ts,/test/" \

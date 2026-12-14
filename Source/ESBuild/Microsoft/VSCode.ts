@@ -32,7 +32,7 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 		(await import("../../ESBuild.js")).default,
 
 		{
-			outdir: `Target/${Dependency}`,
+			outdir: `Target/${Dependency}/out`,
 
 			// Strip the source prefix so vs/base/common/uri.js lands at
 			// Target/Microsoft/VSCode/vs/base/common/uri.js (not at the

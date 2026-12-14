@@ -4,6 +4,7 @@
 		"From": "../../Dependency/Microsoft/Dependency/Editor/extensions",
 		"To": "Target/Microsoft/VSCode/extensions",
 		"Recursive": true,
-		"Force": true
+		"Force": true,
+		"Exclude": ["copilot", "vscode-colorize-tests", "vscode-colorize-perf-tests", "vscode-api-tests", "vscode-test-resolver"]
 	}
 ]

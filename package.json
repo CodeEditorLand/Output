@@ -19,7 +19,6 @@
 	"license": "SEE LICENSE IN LICENSE",
 	"private": false,
 	"scripts": {
-		"Run": "sh Source/Run.sh",
 		"prepublishOnly": "sh Source/prepublishOnly.sh"
 	},
 	"dependencies": {

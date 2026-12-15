@@ -72,8 +72,7 @@ that verb:
 - strip the CSS imports the stylesheet bundle replaces
 - generate `nls.messages.js` and the single stylesheet bundle
 - derive `extensions.manifest.json`
-- place the product layout - built-in extensions, product descriptor,
-  `serve.js`
+- place the product layout - built-in extensions, product descriptor, `serve.js`
 
 `Source/prepublishOnly.sh` carries the full accounting of what it sequences and
 what each retired step became. This README does not restate it: a second
@@ -101,14 +100,14 @@ graph LR
 
 ## What is here 🧩
 
-| Path | What it is |
-| --- | --- |
-| `Source/prepublishOnly.sh` | The driver. Reads `RestBinary` and `Product`; nothing else. |
-| `package.json` | One script, `prepublishOnly`; depends on `@codeeditorland/rest`. |
+| Path                       | What it is                                                       |
+| -------------------------- | ---------------------------------------------------------------- |
+| `Source/prepublishOnly.sh` | The driver. Reads `RestBinary` and `Product`; nothing else.      |
+| `package.json`             | One script, `prepublishOnly`; depends on `@codeeditorland/rest`. |
 
 `Source/` holds that one file. There is no `Configuration/`, `Plugin/`,
-`ESBuild/`, `Apply/`, `Service/`, `Asset/`, or `tsconfig/` - all retired, and the
-table below says where each part went.
+`ESBuild/`, `Apply/`, `Service/`, `Asset/`, or `tsconfig/` - all retired, and
+the table below says where each part went.
 
 ```text
 Output/
@@ -137,26 +136,26 @@ never a sibling Element's state - not where the derived tree physically sits.
 
 Each part has an owner, and none of them is this directory.
 
-| Was | Is |
-| --- | --- |
-| `Plugin/Transform/*` (26 stages) | `Rest`'s mechanisms - `Inject`, `Patch`, `Replace`, `Rewrite`, `Strip`, `Expose`, `Configure`, `Disable`, `Hoist`, `Sequential`, `StaticBlock`, `Substitute` |
-| `Plugin/Copy/*`, `Apply/*` | `Rest server`'s own sequencing |
-| `ESBuild/*`, `Source/Run.sh` | Nothing. The esbuild dev runner is retired; `Rest watch` is the dev loop |
-| `Source/Polyfill/*` (renderer shims) | `Sky/Source/Function/Polyfill/` - the page `Sky` builds executes them |
-| `Source/Service/Tauri/*` | `Wind/Source/Service/` - `TauriMainProcessService`, `MistWebSocketTransport` |
-| `Source/Service/CEL/*` (shim tier) | Unported. The only copy is history: `git show f11b361ab^:<path>` in this repo, 20 files |
+| Was                                         | Is                                                                                                                                                            |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Plugin/Transform/*` (26 stages)            | `Rest`'s mechanisms - `Inject`, `Patch`, `Replace`, `Rewrite`, `Strip`, `Expose`, `Configure`, `Disable`, `Hoist`, `Sequential`, `StaticBlock`, `Substitute`  |
+| `Plugin/Copy/*`, `Apply/*`                  | `Rest server`'s own sequencing                                                                                                                                |
+| `ESBuild/*`, `Source/Run.sh`                | Nothing. The esbuild dev runner is retired; `Rest watch` is the dev loop                                                                                      |
+| `Source/Polyfill/*` (renderer shims)        | `Sky/Source/Function/Polyfill/` - the page `Sky` builds executes them                                                                                         |
+| `Source/Service/Tauri/*`                    | `Wind/Source/Service/` - `TauriMainProcessService`, `MistWebSocketTransport`                                                                                  |
+| `Source/Service/CEL/*` (shim tier)          | Unported. The only copy is history: `git show f11b361ab^:<path>` in this repo, 20 files                                                                       |
 | `Plugin/Transform/Instrument/Vscode/Git.ts` | Deleted. A replacement is a `Rest` mutation anchoring on AST nodes (`function activate`, the call to `createModel`), not on verbatim lines of a compiled emit |
-| `Source/Asset/Style/*/GPU/Layer.css` | Deleted. Content, not mechanism - a `Rest` injection body if the GPU layers are ever wanted |
-| `Source/tsconfig/*` | Deleted. `Rest` derives the compile configuration it needs from the source it reads |
+| `Source/Asset/Style/*/GPU/Layer.css`        | Deleted. Content, not mechanism - a `Rest` injection body if the GPU layers are ever wanted                                                                   |
+| `Source/tsconfig/*`                         | Deleted. `Rest` derives the compile configuration it needs from the source it reads                                                                           |
 
 ---
 
 ## Configuration ⚙️
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `RestBinary` | `../../Target/debug/Rest` | The executable to run; `Rest` is not installed on `PATH`. |
-| `Product` | `Server` | Which product to derive. `Server` (node serves the tree), `Static`, `IPC`. |
+| Variable     | Default                   | Description                                                                |
+| ------------ | ------------------------- | -------------------------------------------------------------------------- |
+| `RestBinary` | `../../Target/debug/Rest` | The executable to run; `Rest` is not installed on `PATH`.                  |
+| `Product`    | `Server`                  | Which product to derive. `Server` (node serves the tree), `Static`, `IPC`. |
 
 The script refuses to run without an executable and names the command that
 produces one (`cargo build -p Rest`).
@@ -202,23 +201,23 @@ RestBinary=/usr/local/bin/Rest sh Source/prepublishOnly.sh
 
 ## Security 🛡️
 
-| Layer | Mechanism |
-| --- | --- |
-| **Deterministic Outputs** | The tree is a function of declared inputs - same inputs, same bytes |
-| **One Deriver** | One component reads the source and writes the tree, so "why is the tree like this" has one answer |
-| **One-Way Reads** | `Rest` reads the pinned upstream source and the workspace `node_modules`; never a sibling Element's state |
-| **No Post-Processing** | Nothing is emitted and then removed. A file is absent because no product entry reaches it, not because a later step deleted it |
+| Layer                     | Mechanism                                                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Deterministic Outputs** | The tree is a function of declared inputs - same inputs, same bytes                                                            |
+| **One Deriver**           | One component reads the source and writes the tree, so "why is the tree like this" has one answer                              |
+| **One-Way Reads**         | `Rest` reads the pinned upstream source and the workspace `node_modules`; never a sibling Element's state                      |
+| **No Post-Processing**    | Nothing is emitted and then removed. A file is absent because no product entry reaches it, not because a later step deleted it |
 
 ---
 
 ## Compatibility 🔌
 
-| Target | Integration |
-| --- | --- |
-| `Rest` | The deriver. `Output` invokes `Rest server`. |
-| `Sky` | Reads the tree through `@codeeditorland/rest`; bundles its own shell. |
-| `Mountain` | Maps the tree into app resources at package time. |
-| `Wind` | Still imports `VS Code` types from `@codeeditorland/output`; those imports retire with `Wind`'s own reduction. |
+| Target     | Integration                                                                                                    |
+| ---------- | -------------------------------------------------------------------------------------------------------------- |
+| `Rest`     | The deriver. `Output` invokes `Rest server`.                                                                   |
+| `Sky`      | Reads the tree through `@codeeditorland/rest`; bundles its own shell.                                          |
+| `Mountain` | Maps the tree into app resources at package time.                                                              |
+| `Wind`     | Still imports `VS Code` types from `@codeeditorland/output`; those imports retire with `Wind`'s own reduction. |
 
 ---
 

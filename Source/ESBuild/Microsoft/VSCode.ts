@@ -58,7 +58,7 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 			// `out/` (modern syntax, original identifiers, proper formatting).
 			// Running it through esbuild's default production minify would
 			// re-rename every top-level binding (`baseUrl` → `t`,
-			// `fileUriFromPath` → `g`, `safeProcess` → `p`, …), strip
+			// `fileUriFromPath` → `g`, `safeProcess` → `p`, ...), strip
 			// whitespace, and collapse if/else into ternaries.
 			//
 			// Output's transform plugins (`Source/Plugin/Transform/*.ts`)

@@ -30,8 +30,7 @@ export const Electron = process.env["Electron"] === "true";
 
 export const Clean = process.env["Clean"] === "true";
 
-export const Dependency =
-	process.env["Dependency"] ?? "CodeEditorLand/Editor";
+export const Dependency = process.env["Dependency"] ?? "CodeEditorLand/Editor";
 
 export const Meta = process.env["Meta"] === "true";
 

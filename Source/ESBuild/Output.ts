@@ -1,4 +1,4 @@
-import type { BuildOptions } from "esbuild";
+import type { BuildOptions, Plugin, PluginBuild } from "esbuild";
 
 // RestPlugin is loaded lazily only when Compiler=Rest is set.
 // The dynamic import must be inside the conditional body - not a ternary -
@@ -78,8 +78,7 @@ export default {
 			{
 				name: "Target",
 
-				// @ts-ignore
-				setup({ onStart, initialOptions: { outdir } }) {
+				setup({ onStart, initialOptions: { outdir } }: PluginBuild) {
 					switch (true) {
 						case Clean === true:
 							onStart(async () => {

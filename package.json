@@ -19,7 +19,8 @@
 	"license": "SEE LICENSE IN LICENSE",
 	"private": false,
 	"scripts": {
-		"prepublishOnly": "sh Source/prepublishOnly.sh"
+		"prepublishOnly": "sh Source/prepublishOnly.sh",
+		"test": "vitest --run"
 	},
 	"dependencies": {
 		"@codeeditorland/rest": "0.0.1",

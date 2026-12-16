@@ -1,4 +1,4 @@
-export const { Browser, Electron } = await import("../../ESBuild.js");
+export const { Browser, Electron } = await import("../Output.js");
 
 // When Electron=true, include all electron-browser paths (no exclusions).
 // When Browser=true, exclude electron-browser paths (browser-only build).

@@ -20,7 +20,8 @@
 	"private": false,
 	"scripts": {
 		"prepublishOnly": "sh Source/prepublishOnly.sh",
-		"test": "vitest --run"
+		"test": "vitest --run",
+		"type-check": "tsc --noEmit -p tsconfig.json"
 	},
 	"dependencies": {
 		"@codeeditorland/rest": "0.0.1",

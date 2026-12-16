@@ -1,13 +1,13 @@
 import type { BuildOptions } from "esbuild";
 
-export const On = (await import("../../ESBuild.js")).On;
+export const On = (await import("../Output.js")).On;
 
 // When compiling from source, output goes directly to Target/Microsoft/VSCode/vs
 // No intermediate "out" or "out-build" directory
 // Prefix "vs" matches the VSCode source root directory structure
 export const Prefix = "vs";
 
-export const Dependency = (await import("../../ESBuild.js")).Dependency;
+export const Dependency = (await import("../Output.js")).Dependency;
 
 /**
  * The tree the asset entries come from.
@@ -29,7 +29,7 @@ export const Source = "../../Dependency/Microsoft/Dependency/Editor/src";
  */
 export default async (Current: BuildOptions): Promise<BuildOptions> =>
 	(await import("deepmerge-ts")).deepmerge<[BuildOptions, BuildOptions]>(
-		(await import("../../ESBuild.js")).default,
+		(await import("../Output.js")).default,
 
 		{
 			outdir: `Target/${Dependency}/out`,

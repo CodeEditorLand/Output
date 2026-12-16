@@ -5,7 +5,7 @@ import type { BuildOptions } from "esbuild";
  *
  */
 export default (await import("deepmerge-ts")).deepmerge(
-	(await import("../../../ESBuild.js")).default,
+	(await import("../../Output.js")).default,
 
 	{
 		bundle: true,

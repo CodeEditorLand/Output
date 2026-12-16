@@ -1,6 +1,6 @@
 import type { BuildOptions } from "esbuild";
 
-export const Dependency = (await import("../../../ESBuild.js")).Dependency;
+export const Dependency = (await import("../../Output.js")).Dependency;
 
 export const Merge = (await import("deepmerge-ts")).deepmergeCustom({
 	mergeArrays: false,

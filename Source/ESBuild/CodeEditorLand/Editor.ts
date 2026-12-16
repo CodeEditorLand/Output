@@ -9,7 +9,7 @@ const Prefix = "Source/vs";
  */
 export default (async (Current: BuildOptions): Promise<BuildOptions> =>
 	(await import("deepmerge-ts")).deepmerge<[BuildOptions, BuildOptions]>(
-		(await import("../../ESBuild.js")).default,
+		(await import("../Output.js")).default,
 
 		{
 			entryPoints: (

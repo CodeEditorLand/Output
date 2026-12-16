@@ -1,4 +1,4 @@
-export const Electron = (await import("../../ESBuild.js")).Electron;
+export const Electron = (await import("../Output.js")).Electron;
 
 export default (Prefix: string) => [
 	// Bootstrap files at the root of out/. Each pattern is anchored with

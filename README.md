@@ -144,7 +144,7 @@ Each part has an owner, and none of them is this directory.
 | `Source/Polyfill/*` (renderer shims)        | `Sky/Source/Function/Polyfill/` - the page `Sky` builds executes them                                                                                         |
 | `Source/Service/Tauri/*`                    | `Wind/Source/Service/` - `TauriMainProcessService`, `MistWebSocketTransport`                                                                                  |
 | `Source/Service/CEL/*` (shim tier)          | Unported. The only copy is history: `git show f11b361ab^:<path>` in this repo, 20 files                                                                       |
-| `Plugin/Transform/Instrument/Vscode/Git.ts` | Deleted. A replacement is a `Rest` mutation anchoring on AST nodes (`function activate`, the call to `createModel`), not on verbatim lines of a compiled emit |
+| `Plugin/Transform/Instrument/VSCode/Git.ts` | Deleted. A replacement is a `Rest` mutation anchoring on AST nodes (`function activate`, the call to `createModel`), not on verbatim lines of a compiled emit |
 | `Source/Asset/Style/*/GPU/Layer.css`        | Deleted. Content, not mechanism - a `Rest` injection body if the GPU layers are ever wanted                                                                   |
 | `Source/tsconfig/*`                         | Deleted. `Rest` derives the compile configuration it needs from the source it reads                                                                           |
 

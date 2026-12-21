@@ -2,21 +2,21 @@
 	"name": "@codeeditorland/output",
 	"version": "0.0.1",
 	"type": "module",
-	"description": "Output ⚫",
+	"description": "Output ⚫ - The output-transform plugin that patches compiled VS Code output.",
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/CodeEditorLand/Output.git"
 	},
-	"homepage": "https://GitHub.Com/CodeEditorLand/Output?tab=readme-ov-file",
+	"homepage": "https://github.com/CodeEditorLand/Output?tab=readme-ov-file",
 	"bugs": {
-		"url": "https://GitHub.Com/CodeEditorLand/Output/issues"
+		"url": "https://github.com/CodeEditorLand/Output/issues"
 	},
 	"author": {
 		"name": "Source 🖋️ Open 👐🏻",
 		"email": "Source/Open@Editor.Land",
 		"url": "https://Editor.Land"
 	},
-	"license": "SEE LICENSE IN LICENSE",
+	"license": "CC0-1.0",
 	"private": false,
 	"scripts": {
 		"prepublishOnly": "sh Source/prepublishOnly.sh",

@@ -1,5 +1,9 @@
 # Output - Deep Dive
 
+> **Retired:** the `ESBuild` pipeline described below was retired. `Output` now
+> holds only `Source/prepublishOnly.sh`, which drives `Rest Server`; see the
+> [README](../../README.md).
+
 Output provides the technical foundation build artifact management package
 within the Land ecosystem. **Output** orchestrates compilation of VSCode's
 TypeScript source and CodeEditorLand editor code into JavaScript bundles

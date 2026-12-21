@@ -21,6 +21,11 @@
 
 # Output Architecture
 
+> **Retired:** the `ESBuild` pipeline described below was retired. `Output` now
+> holds only `Source/prepublishOnly.sh`, which drives `Rest Server`; see the
+> [README](../../README.md) for the current driver and where each retired part
+> went. The sections below are kept as historical reference.
+
 `Output` is the build artifact management package for `Land`. It handles
 compilation of `VS Code` platform source code through:
 

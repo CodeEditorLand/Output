@@ -15,20 +15,20 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 		await (await import("../VSCode.js")).default(Current),
 
 		{
-			bundle: false,
-
-			outbase: "../../Dependency/Microsoft/Dependency/Editor/src",
-
-			tsconfig: `Configuration/tsconfig/${Dependency}/tsconfig.Declaration.json`,
-
-			plugins: [],
-
 			allowOverwrite: true,
+
+			bundle: false,
 
 			entryPoints: Current.entryPoints ?? [],
 
 			loader: {
 				".d.ts": "copy",
 			},
+
+			outbase: "../../Dependency/Microsoft/Dependency/Editor/src",
+
+			plugins: [],
+
+			tsconfig: `Configuration/tsconfig/${Dependency}/tsconfig.Declaration.json`,
 		},
 	);

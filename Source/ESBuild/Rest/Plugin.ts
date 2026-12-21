@@ -186,9 +186,9 @@ function Compile(Root: string): Compiled {
 	const Result = spawnSync(REST_BINARY_PATH, Args, {
 		encoding: "utf8",
 
-		stdio: ["pipe", "pipe", "pipe"],
-
 		env: { ...process.env },
+
+		stdio: ["pipe", "pipe", "pipe"],
 	});
 
 	if (Result.error) {
@@ -241,8 +241,8 @@ export default function RestPlugin(): Plugin {
 				for (const Each of Compiled.values()) {
 					try {
 						rmSync(Each.Directory, {
-							recursive: true,
 							force: true,
+							recursive: true,
 						});
 					} catch {
 						// A directory that will not remove is not a build failure.

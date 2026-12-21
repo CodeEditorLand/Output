@@ -43,9 +43,27 @@ export const On =
  *
  */
 export default {
+	assetNames: "Asset/[name]-[hash]",
+
+	bundle: false,
+
 	color: true,
 
+	drop: On ? [] : ["debugger"],
+
 	format: "esm",
+
+	ignoreAnnotations: !On,
+
+	keepNames: On,
+
+	legalComments: On ? "inline" : "none",
+
+	loader: {
+		".json": "copy",
+
+		".sh": "copy",
+	},
 
 	logLevel: On ? "debug" : "silent",
 
@@ -53,31 +71,11 @@ export default {
 
 	minify: !On,
 
-	outdir: "Configuration",
-
 	outbase: "Source",
 
+	outdir: "Configuration",
+
 	platform: "node",
-
-	target: "esnext",
-
-	tsconfig: "tsconfig.json",
-
-	write: true,
-
-	legalComments: On ? "inline" : "none",
-
-	bundle: false,
-
-	assetNames: "Asset/[name]-[hash]",
-
-	sourcemap: On,
-
-	drop: On ? [] : ["debugger"],
-
-	ignoreAnnotations: !On,
-
-	keepNames: On,
 
 	plugins: (
 		[
@@ -148,20 +146,20 @@ export default {
 												process.env["Authorize"] || "",
 											event: "land:output:build:complete",
 											properties: {
-												distinct_id: `land-dev-${process.env["USER"] || "unknown"}`,
 												$app: "fiddee",
-												$component: "output",
-												$tier: "output",
 												$build_mode: On
 													? "development"
 													: "production",
+												$component: "output",
+												$tier: "output",
+												compiler:
+													process.env["Compiler"] ||
+													"esbuild",
+												distinct_id: `land-dev-${process.env["USER"] || "unknown"}`,
 												duration_ms: DurationMs,
 												errors: Result.errors.length,
 												warnings:
 													Result.warnings.length,
-												compiler:
-													process.env["Compiler"] ||
-													"esbuild",
 											},
 											timestamp: new Date().toISOString(),
 										});
@@ -171,16 +169,16 @@ export default {
 										);
 
 										const IncomingRequest = request({
-											hostname: ParsedURL.hostname,
-											port: Number(ParsedURL.port) || 443,
-											path: ParsedURL.pathname,
-											method: "POST",
 											headers: {
-												"Content-Type":
-													"application/json",
 												"Content-Length":
 													Buffer.byteLength(Body),
+												"Content-Type":
+													"application/json",
 											},
+											hostname: ParsedURL.hostname,
+											method: "POST",
+											path: ParsedURL.pathname,
+											port: Number(ParsedURL.port) || 443,
 										});
 
 										IncomingRequest.on("error", () => {});
@@ -197,11 +195,13 @@ export default {
 		] as import("esbuild").Plugin[]
 	).filter(Boolean),
 
-	loader: {
-		".json": "copy",
+	sourcemap: On,
 
-		".sh": "copy",
-	},
+	target: "esnext",
+
+	tsconfig: "tsconfig.json",
+
+	write: true,
 } satisfies BuildOptions as BuildOptions;
 
 export const { sep, posix } = await import("node:path");

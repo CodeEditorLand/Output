@@ -32,148 +32,13 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 		(await import("../Output.js")).default,
 
 		{
-			outdir: `Target/${Dependency}/out`,
-
-			// Strip the source prefix so vs/base/common/uri.js lands at
-			// Target/Microsoft/VSCode/vs/base/common/uri.js (not at the
-			// full Dependency/... path that esbuild's LCA algorithm picks).
-			outbase: Source,
-
-			tsconfig: `tsconfig/${Dependency}.json`,
-
-			drop: On ? [] : ["debugger", "console"],
-
 			define: {
 				__DEV__: On ? "true" : "false",
 
 				__INCREMENT__: `"${`${On ? "DEVELOPMENT" : "PRODUCTION"}-${(await import("ulid")).ulid()}`}"`,
 			},
 
-			treeShaking: !On,
-
-			// Force readable identifiers + verbatim source for VS Code's
-			// `out/` tree.
-			//
-			// VS Code's gulp pipeline already emits browser-ready ESM into
-			// `out/` (modern syntax, original identifiers, proper formatting).
-			// Running it through esbuild's default production minify would
-			// re-rename every top-level binding (`baseUrl` → `t`,
-			// `fileUriFromPath` → `g`, `safeProcess` → `p`, ...), strip
-			// whitespace, and collapse if/else into ternaries.
-			//
-			// Output's transform plugins (`Source/Plugin/Transform/*.ts`)
-			// are all keyed on the un-minified identifier names emitted by
-			// `tsc`, so a minified pass-through would silently no-op every
-			// pattern - producing crashes like `SyntaxError: Unexpected
-			// token '<'` from the unrewritten workbench bootstrap, the
-			// `vs/../../node_modules` 404 chain, and the `__name`/`$4e`
-			// worker-bootstrap mangling class.
-			//
-			// `loader: "copy"` makes esbuild byte-copy `.js`/`.cjs`/`.mjs`
-			// files from `out/` to `Target/Microsoft/VSCode/` without
-			// parsing or rewriting. Sky's downstream Vite/Rollup pass
-			// re-mangles for the bundled-electron production profile;
-			// the unbundled `Static/Application/` profile ships the
-			// unmangled bytes (gzip-friendly, debuggable, a few hundred KB
-			// larger transferred). `minify: false` is belt-and-suspenders
-			// for any future JS file that is NOT served through `copy`.
-			//
-			// `.css` is also copy-mode. esbuild's default `"css"` loader
-			// parses every CSS file, normalises whitespace + quote style,
-			// and re-emits. With `minify: false` the round-trip is mostly
-			// idempotent BUT a single un-recognised CSS feature (modern
-			// custom-property syntax, `@property`, container queries,
-			// nested selectors) silently drops the offending block. The
-			// downstream Vite CSS pipeline then folds the truncated
-			// stylesheet into the bundled `style.<hash>.css` and the
-			// affected workbench parts render unstyled. Byte-copying the
-			// CSS skips esbuild entirely; PostCSS in Vite handles the
-			// parse + emit once, with full feature support.
-			loader: {
-				".js": "copy",
-				".cjs": "copy",
-				".mjs": "copy",
-				".css": "copy",
-
-				// Every non-code type the tree carries needs a `copy` loader
-				// or esbuild has no way to emit it: an extension without one
-				// is an error for the entry, and the file simply never
-				// reaches the tree. Measured before this: `json` 1 of 170,
-				// `html` 7 of 72, `txt` 2 of 56 - including
-				// `vs/code/browser/workbench/workbench.html`, which the node
-				// server resolves as its web client, so the server answered
-				// 404 for every path.
-				".html": "copy",
-				".json": "copy",
-				".md": "copy",
-				".png": "copy",
-				".svg": "copy",
-				".txt": "copy",
-				".mp3": "copy",
-				".woff": "copy",
-				".woff2": "copy",
-				".ttf": "copy",
-			},
-
-			minify: false,
-
-			keepNames: false,
-
-			target: ((Browser: string[]) => {
-				const Target = new Set<string>();
-
-				const Supported = new Set([
-					"chrome",
-
-					"edge",
-
-					"firefox",
-
-					"ios",
-
-					"safari",
-
-					"opera",
-				]);
-
-				const _Map: Record<string, string> = {
-					ios_saf: "ios",
-				};
-
-				for (const _Browser of Browser) {
-					const Part = _Browser.split(" ");
-
-					if (Part.length !== 2) {
-						continue;
-					}
-
-					let [Name, Version] = Part;
-
-					Name = Name?.toLowerCase();
-
-					const NameMap = (_Map[Name ?? 0] || Name) ?? "";
-
-					if (!Supported.has(NameMap)) {
-						continue;
-					}
-
-					if (Version?.includes("-")) {
-						Version = Version.split("-")[0];
-					}
-
-					if (Version?.includes(".")) {
-						Version = Version.split(".")[0];
-					}
-
-					if (!/^\d+$/.test(Version ?? "")) {
-						continue;
-					}
-
-					Target.add(`${NameMap}${Version}`);
-				}
-
-				return Array.from(Target).sort();
-			})((await import("browserslist")).default("defaults")),
+			drop: On ? [] : ["debugger", "console"],
 
 			entryPoints: (
 				await import("@playform/build/Target/Function/Entry.js")
@@ -260,6 +125,81 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 				],
 			),
 
+			keepNames: false,
+
+			// Force readable identifiers + verbatim source for VS Code's
+			// `out/` tree.
+			//
+			// VS Code's gulp pipeline already emits browser-ready ESM into
+			// `out/` (modern syntax, original identifiers, proper formatting).
+			// Running it through esbuild's default production minify would
+			// re-rename every top-level binding (`baseUrl` → `t`,
+			// `fileUriFromPath` → `g`, `safeProcess` → `p`, ...), strip
+			// whitespace, and collapse if/else into ternaries.
+			//
+			// Output's transform plugins (`Source/Plugin/Transform/*.ts`)
+			// are all keyed on the un-minified identifier names emitted by
+			// `tsc`, so a minified pass-through would silently no-op every
+			// pattern - producing crashes like `SyntaxError: Unexpected
+			// token '<'` from the unrewritten workbench bootstrap, the
+			// `vs/../../node_modules` 404 chain, and the `__name`/`$4e`
+			// worker-bootstrap mangling class.
+			//
+			// `loader: "copy"` makes esbuild byte-copy `.js`/`.cjs`/`.mjs`
+			// files from `out/` to `Target/Microsoft/VSCode/` without
+			// parsing or rewriting. Sky's downstream Vite/Rollup pass
+			// re-mangles for the bundled-electron production profile;
+			// the unbundled `Static/Application/` profile ships the
+			// unmangled bytes (gzip-friendly, debuggable, a few hundred KB
+			// larger transferred). `minify: false` is belt-and-suspenders
+			// for any future JS file that is NOT served through `copy`.
+			//
+			// `.css` is also copy-mode. esbuild's default `"css"` loader
+			// parses every CSS file, normalises whitespace + quote style,
+			// and re-emits. With `minify: false` the round-trip is mostly
+			// idempotent BUT a single un-recognised CSS feature (modern
+			// custom-property syntax, `@property`, container queries,
+			// nested selectors) silently drops the offending block. The
+			// downstream Vite CSS pipeline then folds the truncated
+			// stylesheet into the bundled `style.<hash>.css` and the
+			// affected workbench parts render unstyled. Byte-copying the
+			// CSS skips esbuild entirely; PostCSS in Vite handles the
+			// parse + emit once, with full feature support.
+			loader: {
+				".cjs": "copy",
+				".css": "copy",
+				// Every non-code type the tree carries needs a `copy` loader
+				// or esbuild has no way to emit it: an extension without one
+				// is an error for the entry, and the file simply never
+				// reaches the tree. Measured before this: `json` 1 of 170,
+				// `html` 7 of 72, `txt` 2 of 56 - including
+				// `vs/code/browser/workbench/workbench.html`, which the node
+				// server resolves as its web client, so the server answered
+				// 404 for every path.
+				".html": "copy",
+				".js": "copy",
+
+				".json": "copy",
+				".md": "copy",
+				".mjs": "copy",
+				".mp3": "copy",
+				".png": "copy",
+				".svg": "copy",
+				".ttf": "copy",
+				".txt": "copy",
+				".woff": "copy",
+				".woff2": "copy",
+			},
+
+			minify: false,
+
+			// Strip the source prefix so vs/base/common/uri.js lands at
+			// Target/Microsoft/VSCode/vs/base/common/uri.js (not at the
+			// full Dependency/... path that esbuild's LCA algorithm picks).
+			outbase: Source,
+
+			outdir: `Target/${Dependency}/out`,
+
 			platform: "browser",
 
 			plugins: [
@@ -306,5 +246,65 @@ export default async (Current: BuildOptions): Promise<BuildOptions> =>
 					).createRestPluginIfEnabled(),
 				),
 			],
+
+			target: ((Browser: string[]) => {
+				const Target = new Set<string>();
+
+				const Supported = new Set([
+					"chrome",
+
+					"edge",
+
+					"firefox",
+
+					"ios",
+
+					"safari",
+
+					"opera",
+				]);
+
+				const _Map: Record<string, string> = {
+					ios_saf: "ios",
+				};
+
+				for (const _Browser of Browser) {
+					const Part = _Browser.split(" ");
+
+					if (Part.length !== 2) {
+						continue;
+					}
+
+					let [Name, Version] = Part;
+
+					Name = Name?.toLowerCase();
+
+					const NameMap = (_Map[Name ?? 0] || Name) ?? "";
+
+					if (!Supported.has(NameMap)) {
+						continue;
+					}
+
+					if (Version?.includes("-")) {
+						Version = Version.split("-")[0];
+					}
+
+					if (Version?.includes(".")) {
+						Version = Version.split(".")[0];
+					}
+
+					if (!/^\d+$/.test(Version ?? "")) {
+						continue;
+					}
+
+					Target.add(`${NameMap}${Version}`);
+				}
+
+				return Array.from(Target).sort();
+			})((await import("browserslist")).default("defaults")),
+
+			treeShaking: !On,
+
+			tsconfig: `tsconfig/${Dependency}.json`,
 		},
 	);

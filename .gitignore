@@ -1,29 +1,52 @@
 # =============================================================================
-# Git Ignore Configuration for Output (TypeScript build pipeline)
+# Git Ignore Configuration for Output
 # =============================================================================
 
-# Build output (compiled JS artifacts)
-/Configuration/
+# Build output
 /Target/
+Cargo.lock
+.turbo/
 
-# Editor / OS files
+# Rust formatter backup files
+*.rs.bk
+
+# Backup files
 *.backup
-.DS_Store
-Thumbs.db
+
+# Documentation build output (Documentation/Rust cargo target directory)
+Documentation/Rust/debug
+Documentation/Rust/release
+Documentation/Rust/.rustc_info.json
+Documentation/Rust/.rustdoc_fingerprint.json
+Documentation/Rust/CACHEDIR.TAG
+
+# Node.js / TypeScript
+node_modules/
+tsconfig.tsbuildinfo
 
 # Environment files
 .env
 .env.local
+.env.*.local
 
 # Logs
 *.log
+npm-debug.log*
 
 # IDE
 .vscode/
 .idea/
+*.iml
+*.swp
+*.swo
+*~
 
-# TypeScript incremental build cache
-tsconfig.tsbuildinfo
+# OS
+.DS_Store
+Thumbs.db
+
+# Compiled pipeline output
+/Configuration/
 
 # Generated protocol projections (written by Maintain)
 Source/**/Generated/

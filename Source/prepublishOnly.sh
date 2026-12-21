@@ -2,7 +2,7 @@
 
 # The whole build, in one verb.
 #
-# Everything this script used to sequence now happens inside `Rest server`:
+# Everything this script used to sequence now happens inside `Rest Server`:
 # compile the dependency's TypeScript from source, carry the non-TypeScript
 # half from the same `src` (stylesheets, media, the vendored `.js` that no `.ts`
 # sibling shadows), strip the CSS imports the bundle replaces, generate
@@ -57,4 +57,4 @@ fi
 # app passes `Product=Static` or `Product=IPC` and gets the same deriver.
 export Product="${Product:-Server}"
 
-exec "$RestBinary" server
+exec "$RestBinary" Server

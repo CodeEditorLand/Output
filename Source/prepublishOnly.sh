@@ -33,25 +33,11 @@
 
 set -eu
 
-RestBinary="${RestBinary:-}"
+ScriptDir="$(CDPATH= cd -- "$(dirname "$0")" && pwd)"
 
-if [ -z "$RestBinary" ]; then
-	Candidate="$(command -v Rest 2>/dev/null || true)"
+. "$ScriptDir/../../Common/Source/RestBinary.sh"
 
-	if [ -n "$Candidate" ] && [ -f "$Candidate" ]; then
-		RestBinary="Rest"
-	elif [ -x ../../Target/debug/Rest ]; then
-		RestBinary="../../Target/debug/Rest"
-	elif [ -x ../../Target/release/Rest ]; then
-		RestBinary="../../Target/release/Rest"
-	fi
-fi
-
-if [ -z "$RestBinary" ] || ! command -v "$RestBinary" >/dev/null 2>&1; then
-	echo "No Rest executable found (cargo build -p Rest, or set RestBinary)" >&2
-
-	exit 1
-fi
+RestBinary="$(Resolve_Rest "$ScriptDir")"
 
 # The product this builds. `Server` (node serves the tree) is the default; the
 # app passes `Product=Static` or `Product=IPC` and gets the same deriver.

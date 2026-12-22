@@ -58,6 +58,15 @@ environment.»_
 
 ## Overview 📋
 
+**Output** is the build entry point for the **Land** editor. It declares which
+product is being built and hands the work to **Rest** 🌊. One command produces
+the compiled `VS Code` workbench and extension host tree that **Sky** and
+**Mountain** ship.
+
+That tree is what users run: the workbench UI, built-in extensions, product
+metadata and stylesheets. Every consumer reads the same tree, so the editor and
+its extensions come from one declared pipeline.
+
 ```sh
 sh Source/prepublishOnly.sh
 ```
